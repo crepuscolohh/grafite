@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.grafite</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <name>Grafite</name>
+  <summary>All your games in one place</summary>
+  <summary xml:lang="it">Tutti i tuoi giochi in un posto solo</summary>
+  <summary xml:lang="es">Todos tus juegos en un solo lugar</summary>
+  <summary xml:lang="fr">Tous vos jeux au même endroit</summary>
+  <summary xml:lang="de">Alle deine Spiele an einem Ort</summary>
+  <summary xml:lang="pt-BR">Todos os seus jogos em um só lugar</summary>
+  <developer id="io.github.grafite"><name>Grafite</name></developer>
+  <description>
+    <p>Grafite gathers the games installed with Steam, those in the applications menu and those downloaded elsewhere in one library. It also installs and updates the games you own on Epic Games, GOG and Amazon Games.</p>
+    <p>The ready-made package also includes Grafite Pro. With a licence key you get save backups, a full screen mode for controllers, a phone remote, statistics, a diary, smart collections and more.</p>
+    <p xml:lang="it">Grafite raccoglie in una sola libreria i giochi installati con Steam, quelli del menu delle applicazioni e quelli scaricati altrove. Installa e aggiorna anche i giochi che possiedi su Epic Games, GOG e Amazon Games.</p>
+    <p xml:lang="it">Il pacchetto già pronto comprende anche Grafite Pro. Con una chiave ottieni copie dei salvataggi, modalità a schermo intero per controller, telecomando dal telefono, statistiche, diario, collezioni intelligenti e altro.</p>
+    <p xml:lang="es">Grafite reúne en una sola biblioteca los juegos instalados con Steam, los del menú de aplicaciones y los descargados en otros sitios. También instala y actualiza los juegos que tienes en Epic Games, GOG y Amazon Games.</p>
+    <p xml:lang="es">El paquete ya preparado incluye también Grafite Pro. Con una clave obtienes copias de las partidas, un modo a pantalla completa para mandos, control desde el teléfono, estadísticas, diario, colecciones inteligentes y más.</p>
+    <p xml:lang="fr">Grafite réunit dans une seule bibliothèque les jeux installés avec Steam, ceux du menu des applications et ceux téléchargés ailleurs. Il installe et met à jour aussi les jeux que vous possédez sur Epic Games, GOG et Amazon Games.</p>
+    <p xml:lang="fr">Le paquet déjà prêt comprend aussi Grafite Pro. Avec une clé, vous avez des copies des sauvegardes, un mode plein écran pour manettes, une télécommande sur téléphone, des statistiques, un journal, des collections intelligentes et plus encore.</p>
+    <p xml:lang="de">Grafite sammelt in einer einzigen Bibliothek die mit Steam installierten Spiele, die aus dem Anwendungsmenü und die woanders heruntergeladenen. Es installiert und aktualisiert auch die Spiele, die du bei Epic Games, GOG und Amazon Games besitzt.</p>
+    <p xml:lang="de">Das fertige Paket enthält auch Grafite Pro. Mit einem Schlüssel bekommst du Kopien der Spielstände, einen Vollbildmodus für Controller, eine Fernbedienung per Telefon, Statistik, Tagebuch, intelligente Sammlungen und mehr.</p>
+    <p xml:lang="pt-BR">O Grafite reúne em uma só biblioteca os jogos instalados com o Steam, os do menu de aplicativos e os baixados em outros lugares. Ele também instala e atualiza os jogos que você tem na Epic Games, no GOG e na Amazon Games.</p>
+    <p xml:lang="pt-BR">O pacote já pronto também inclui o Grafite Pro. Com uma chave, você tem cópias dos saves, um modo de tela cheia para controles, controle pelo celular, estatísticas, diário, coleções inteligentes e mais.</p>
+  </description>
+  <launchable type="desktop-id">io.github.grafite.desktop</launchable>
+  <languages>
+    <lang>en</lang>
+    <lang percentage="100">it</lang>
+    <lang percentage="100">es</lang>
+    <lang percentage="100">fr</lang>
+    <lang percentage="100">de</lang>
+    <lang percentage="100">pt-BR</lang>
+  </languages>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="0.4.1" date="2026-12-25"/><release version="0.4.0" date="2026-12-25"/><release version="0.3.0" date="2026-12-25"/><release version="0.2.0" date="2026-12-24"/><release version="0.1.0" date="2026-12-24"/></releases>
+</component>

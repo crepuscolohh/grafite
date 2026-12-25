@@ -1,0 +1,62 @@
+{
+  "%n day(s) ago": {
+    "one": "%n day ago",
+    "other": "%n days ago"
+  },
+  "%n diary entry(ies)": {
+    "one": "%n diary entry",
+    "other": "%n diary entries"
+  },
+  "%n file(s) that look like games were just downloaded": {
+    "one": "%n file that looks like a game was just downloaded",
+    "other": "%n files that look like games were just downloaded"
+  },
+  "%n game(s)": {
+    "one": "%n game",
+    "other": "%n games"
+  },
+  "%n game(s) added.": {
+    "one": "%n game added.",
+    "other": "%n games added."
+  },
+  "%n game(s) found": {
+    "one": "%n game found",
+    "other": "%n games found"
+  },
+  "%n game(s) have no cover on this computer.": {
+    "one": "%n game has no cover on this computer.",
+    "other": "%n games have no cover on this computer."
+  },
+  "%n installed": {
+    "one": "%n installed",
+    "other": "%n installed"
+  },
+  "%n min": {
+    "one": "%n min",
+    "other": "%n min"
+  },
+  "%n minute(s) left": {
+    "one": "%n minute left",
+    "other": "%n minutes left"
+  },
+  "%n on disks not connected": {
+    "one": "%n on a disk not connected",
+    "other": "%n on disks not connected"
+  },
+  "%n played before": {
+    "one": "%n played before",
+    "other": "%n played before"
+  },
+  "%n session(s)": {
+    "one": "%n session",
+    "other": "%n sessions"
+  },
+  "Add %n game(s)": {
+    "one": "Add the game",
+    "other": "Add %n games"
+  },
+  "copies of the saves of %n game(s)": {
+    "one": "copies of the saves of %n game",
+    "other": "copies of the saves of %n games"
+  }
+}

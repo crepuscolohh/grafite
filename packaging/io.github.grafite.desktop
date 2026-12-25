@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Grafite
+GenericName=Game launcher
+GenericName[it]=Launcher di giochi
+GenericName[es]=Lanzador de juegos
+GenericName[fr]=Lanceur de jeux
+GenericName[de]=Spiele-Launcher
+GenericName[pt_BR]=Inicializador de jogos
+Comment=All your games in one place
+Comment[it]=Tutti i tuoi giochi in un posto solo
+Comment[es]=Todos tus juegos en un solo lugar
+Comment[fr]=Tous vos jeux au même endroit
+Comment[de]=Alle deine Spiele an einem Ort
+Comment[pt_BR]=Todos os seus jogos em um só lugar
+Exec=grafite
+Icon=io.github.grafite
+Categories=Game;
+Keywords=games;steam;epic;gog;proton;wine;emulator;
+Keywords[it]=giochi;steam;epic;gog;proton;wine;emulatore;
+Keywords[es]=juegos;steam;epic;gog;proton;wine;emulador;
+Keywords[fr]=jeux;steam;epic;gog;proton;wine;émulateur;
+Keywords[de]=spiele;steam;epic;gog;proton;wine;emulator;
+Keywords[pt_BR]=jogos;steam;epic;gog;proton;wine;emulador;
+StartupNotify=true
+StartupWMClass=grafite

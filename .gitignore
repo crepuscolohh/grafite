@@ -1,0 +1,35 @@
+# Build output
+/build*/
+/cmake-build-*/
+compile_commands.json
+CMakeUserPresets.json
+
+# Grafite Pro: a private project of its own, which only lives in this folder
+/pro/
+
+# Finished packages: they can contain Grafite Pro
+/dist/
+*.deb
+
+# Keys, passwords and sign-ins: they must never end up here
+.env
+.env.*
+*.pem
+*.key
+
+# Test libraries
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.grafite
+
+# Editors and system
+.vscode/
+.idea/
+.cache/
+*.user
+*~
+.directory
+.DS_Store
+__pycache__/

@@ -1,0 +1,21 @@
+{
+  "name": "Moss",
+  "author": "Grafite",
+  "colors": {
+    "background": "#171a17",
+    "sidebar": "#1c201c",
+    "surface": "#242924",
+    "raised": "#303730",
+    "border": "#3c453c",
+    "text": "#e6eae4",
+    "muted": "#a1ab9d",
+    "accent": "#b3c79c",
+    "accentText": "#161a13",
+    "danger": "#e0917f"
+  },
+  "radius": 10,
+  "font": "",
+  "fontScale": 1.0,
+  "background": "",
+  "backgroundOpacity": 0.15
+}

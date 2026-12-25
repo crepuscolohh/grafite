@@ -1,0 +1,21 @@
+{
+  "name": "Black",
+  "author": "Grafite",
+  "colors": {
+    "background": "#000000",
+    "sidebar": "#080808",
+    "surface": "#121212",
+    "raised": "#1e1e1e",
+    "border": "#2a2a2a",
+    "text": "#ededed",
+    "muted": "#9a9a9a",
+    "accent": "#ffffff",
+    "accentText": "#000000",
+    "danger": "#ea8a7c"
+  },
+  "radius": 4,
+  "font": "",
+  "fontScale": 1.0,
+  "background": "",
+  "backgroundOpacity": 0.15
+}

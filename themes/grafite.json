@@ -1,0 +1,21 @@
+{
+  "name": "Grafite",
+  "author": "Grafite",
+  "colors": {
+    "background": "#161616",
+    "sidebar": "#1c1c1c",
+    "surface": "#242424",
+    "raised": "#303030",
+    "border": "#3a3a3a",
+    "text": "#e8e8e8",
+    "muted": "#a0a0a0",
+    "accent": "#dcdcdc",
+    "accentText": "#161616",
+    "danger": "#e08a7d"
+  },
+  "radius": 6,
+  "font": "",
+  "fontScale": 1.0,
+  "background": "",
+  "backgroundOpacity": 0.15
+}

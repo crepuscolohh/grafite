@@ -1,0 +1,21 @@
+{
+  "name": "Copper",
+  "author": "Grafite",
+  "colors": {
+    "background": "#1a1716",
+    "sidebar": "#201c1b",
+    "surface": "#292423",
+    "raised": "#373130",
+    "border": "#463e3c",
+    "text": "#ece6e3",
+    "muted": "#afa39e",
+    "accent": "#d9a083",
+    "accentText": "#1d1310",
+    "danger": "#ec8f86"
+  },
+  "radius": 8,
+  "font": "",
+  "fontScale": 1.0,
+  "background": "",
+  "backgroundOpacity": 0.15
+}

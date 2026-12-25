@@ -1,0 +1,21 @@
+{
+  "name": "Slate",
+  "author": "Grafite",
+  "colors": {
+    "background": "#1b1f24",
+    "sidebar": "#20252b",
+    "surface": "#282e35",
+    "raised": "#343b44",
+    "border": "#414a54",
+    "text": "#e6eaee",
+    "muted": "#a2adb8",
+    "accent": "#a9c1d6",
+    "accentText": "#14181c",
+    "danger": "#e39187"
+  },
+  "radius": 8,
+  "font": "",
+  "fontScale": 1.0,
+  "background": "",
+  "backgroundOpacity": 0.15
+}

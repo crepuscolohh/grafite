@@ -1,0 +1,21 @@
+{
+  "name": "Lead",
+  "author": "Grafite",
+  "colors": {
+    "background": "#2a2a2a",
+    "sidebar": "#303030",
+    "surface": "#383838",
+    "raised": "#454545",
+    "border": "#525252",
+    "text": "#f4f4f4",
+    "muted": "#bdbdbd",
+    "accent": "#f0f0f0",
+    "accentText": "#222222",
+    "danger": "#f0a196"
+  },
+  "radius": 2,
+  "font": "",
+  "fontScale": 1.0,
+  "background": "",
+  "backgroundOpacity": 0.15
+}
