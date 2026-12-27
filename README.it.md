@@ -12,8 +12,17 @@ scene con l'etichetta «Grafite Pro» mostrano funzioni che stanno [solo nel pac
 
 ## Installare
 
-Questo repository contiene la parte gratuita di Grafite. Crea il suo pacchetto con `packaging/build-deb.sh`, dopo aver
-installato ciò che è elencato in [Compilare](#compilare): lo trovi nella cartella `dist`. Poi:
+Il modo più rapido è il [pacchetto già pronto](https://github.com/crepuscolohh/grafite/releases/latest), per PC a 64 bit
+(amd64). È stato creato su una distribuzione basata su Ubuntu 24.04 e contiene anche Grafite Pro, che resta spento
+finché non inserisci una chiave. Scarica `grafite_0.4.1_amd64.deb`, poi, dalla cartella in cui l'hai salvato:
+
+```bash
+sudo apt install ./grafite_0.4.1_amd64.deb
+```
+
+Puoi anche crearlo da te. Questo repository contiene la parte gratuita di Grafite. Crea il suo pacchetto con
+`packaging/build-deb.sh`, dopo aver installato ciò che è elencato in [Compilare](#compilare): lo trovi nella cartella
+`dist`. Poi:
 
 ```bash
 sudo apt install ./dist/grafite_0.4.1_amd64.deb
@@ -49,7 +58,8 @@ per toglierli usa prima «Esci» nelle impostazioni.
 
 Dodici funzioni in più, che si attivano con una chiave. Tutto il resto è gratuito e lo resta.
 
-Il codice di Pro non è pubblicato qui: sta solo nel pacchetto già pronto. Una copia compilata da questo repository ha tutto il
+Il codice di Pro non è pubblicato qui: sta solo nel [pacchetto già
+pronto](https://github.com/crepuscolohh/grafite/releases/latest). Una copia compilata da questo repository ha tutto il
 resto e usa la stessa libreria: passando dall'una all'altra non si perde niente.
 
 - **Copie dei salvataggi:** quando smetti di giocare, Grafite copia i salvataggi se sono cambiati. Nella scheda «Salvataggi»

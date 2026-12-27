@@ -12,8 +12,16 @@ marked “Grafite Pro” show features that are [only in the ready-made package]
 
 ## Install
 
-This repository holds the free part of Grafite. Create its package with `packaging/build-deb.sh`, after installing what is
-listed in [Build](#build): it ends up in the `dist` folder. Then:
+The quickest way is the [ready-made package](https://github.com/crepuscolohh/grafite/releases/latest), for 64-bit PCs
+(amd64). It was created on a distribution based on Ubuntu 24.04, and it also contains Grafite Pro, which stays off until
+you enter a key. Download `grafite_0.4.1_amd64.deb`, then, from the folder you saved it in:
+
+```bash
+sudo apt install ./grafite_0.4.1_amd64.deb
+```
+
+You can also create it yourself. This repository holds the free part of Grafite. Create its package with
+`packaging/build-deb.sh`, after installing what is listed in [Build](#build): it ends up in the `dist` folder. Then:
 
 ```bash
 sudo apt install ./dist/grafite_0.4.1_amd64.deb
@@ -50,7 +58,8 @@ to remove those, use “Sign out” in the settings first.
 
 Twelve more features, turned on with a key. Everything else is free, and stays free.
 
-The code of Pro is not published here: it is only in the ready-made package. A copy built from this repository has everything
+The code of Pro is not published here: it is only in the [ready-made
+package](https://github.com/crepuscolohh/grafite/releases/latest). A copy built from this repository has everything
 else, and uses the same library: moving from one to the other loses nothing.
 
 - **Save backups:** when you stop playing, Grafite copies the saves if they changed. In the game's “Saves” tab you choose

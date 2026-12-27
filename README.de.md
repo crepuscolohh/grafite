@@ -8,8 +8,18 @@ Debian-Basis.
 
 ## Installieren
 
-Dieses Repository enthält den kostenlosen Teil von Grafite. Erstelle sein Paket mit `packaging/build-deb.sh`, nachdem du
-installiert hast, was unter [Kompilieren](#kompilieren) steht: Danach liegt es im Ordner `dist`. Dann:
+Am schnellsten geht es mit dem [fertigen Paket](https://github.com/crepuscolohh/grafite/releases/latest) für 64-Bit-PCs
+(amd64). Es wurde auf einer Distribution auf Basis von Ubuntu 24.04 erstellt und enthält auch Grafite Pro, das
+ausgeschaltet bleibt, bis du einen Schlüssel eingibst. Lade `grafite_0.4.1_amd64.deb` herunter und gib dann in dem
+Ordner, in dem du es gespeichert hast, Folgendes ein:
+
+```bash
+sudo apt install ./grafite_0.4.1_amd64.deb
+```
+
+Du kannst das Paket auch selbst erstellen. Dieses Repository enthält den kostenlosen Teil von Grafite. Erstelle sein
+Paket mit `packaging/build-deb.sh`, nachdem du installiert hast, was unter [Kompilieren](#kompilieren) steht: Danach
+liegt es im Ordner `dist`. Dann:
 
 ```bash
 sudo apt install ./dist/grafite_0.4.1_amd64.deb
@@ -47,8 +57,9 @@ Shops: Um diese zu entfernen, nutze vorher „Abmelden“ in den Einstellungen.
 
 Zwölf Extras, die du mit einem Schlüssel einschaltest. Alles andere ist kostenlos und bleibt es.
 
-Der Code von Pro wird hier nicht veröffentlicht: Er steckt nur im fertigen Paket. Eine aus diesem Repository kompilierte Kopie
-hat alles andere und nutzt dieselbe Bibliothek: Beim Wechsel zwischen beiden geht nichts verloren.
+Der Code von Pro wird hier nicht veröffentlicht: Er steckt nur im [fertigen
+Paket](https://github.com/crepuscolohh/grafite/releases/latest). Eine aus diesem Repository kompilierte Kopie hat alles
+andere und nutzt dieselbe Bibliothek: Beim Wechsel zwischen beiden geht nichts verloren.
 
 - **Kopien der Spielstände:** Wenn du aufhörst zu spielen, kopiert Grafite die Spielstände, falls sie sich geändert haben. Im
   Reiter „Spielstände“ des Spiels wählst du, zu welcher Kopie du zurückkehrst; vorher werden die jetzigen kopiert. Es bleiben

@@ -7,8 +7,17 @@ aplicativos e os baixados em outros lugares. É escrito em C++ com Qt 6, para di
 
 ## Instalar
 
-Este repositório contém a parte gratuita do Grafite. Crie o pacote dela com `packaging/build-deb.sh`, depois de instalar o que
-está listado em [Compilar](#compilar): ele fica na pasta `dist`. Depois:
+O jeito mais rápido é o [pacote já pronto](https://github.com/crepuscolohh/grafite/releases/latest), para PCs de 64 bits
+(amd64). Ele foi criado em uma distribuição baseada no Ubuntu 24.04 e contém também o Grafite Pro, que fica desativado
+até você inserir uma chave. Baixe `grafite_0.4.1_amd64.deb` e depois, na pasta em que o salvou:
+
+```bash
+sudo apt install ./grafite_0.4.1_amd64.deb
+```
+
+Você também pode criá-lo por conta própria. Este repositório contém a parte gratuita do Grafite. Crie o pacote dela com
+`packaging/build-deb.sh`, depois de instalar o que está listado em [Compilar](#compilar): ele fica na pasta `dist`.
+Depois:
 
 ```bash
 sudo apt install ./dist/grafite_0.4.1_amd64.deb
@@ -45,8 +54,9 @@ removê-los, use antes “Sair” nas configurações.
 
 Doze recursos a mais, ativados com uma chave. Todo o resto é grátis e continuará sendo.
 
-O código do Pro não é publicado aqui: ele está só no pacote já pronto. Uma cópia compilada a partir deste repositório tem todo o
-resto e usa a mesma biblioteca: ao passar de uma para a outra, nada se perde.
+O código do Pro não é publicado aqui: ele está só no [pacote já
+pronto](https://github.com/crepuscolohh/grafite/releases/latest). Uma cópia compilada a partir deste repositório tem
+todo o resto e usa a mesma biblioteca: ao passar de uma para a outra, nada se perde.
 
 - **Cópias dos saves:** quando você para de jogar, o Grafite copia os saves se eles mudaram. Na aba “Saves” do jogo você
   escolhe a qual cópia voltar; os atuais são copiados antes. Ficam as últimas 20 cópias automáticas, mais as que você marcar.
