@@ -5,6 +5,11 @@
 All your games in one place: the ones on Steam, the ones you own on Epic Games, GOG and Amazon Games, the ones in the
 applications menu and the ones downloaded elsewhere. It is written in C++ with Qt 6, for Debian-based distributions.
 
+[![Grafite in use: the library, “What shall I play?” and the themes](docs/video/grafite-en.webp)](https://github.com/crepuscolohh/grafite/raw/main/docs/video/grafite-en.mp4)
+
+**[Download the whole video](https://github.com/crepuscolohh/grafite/raw/main/docs/video/grafite-en.mp4)** (77 seconds, with sound, 10 MB). The games in it are made up. The scenes
+marked “Grafite Pro” show features that are [only in the ready-made package](#grafite-pro).
+
 ## Install
 
 This repository holds the free part of Grafite. Create its package with `packaging/build-deb.sh`, after installing what is
