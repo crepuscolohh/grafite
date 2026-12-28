@@ -10,11 +10,11 @@ Debian-Basis.
 
 Am schnellsten geht es mit dem [fertigen Paket](https://github.com/crepuscolohh/grafite/releases/latest) für 64-Bit-PCs
 (amd64). Es wurde auf einer Distribution auf Basis von Ubuntu 24.04 erstellt und enthält auch Grafite Pro, das
-ausgeschaltet bleibt, bis du einen Schlüssel eingibst. Lade `grafite_0.4.1_amd64.deb` herunter und gib dann in dem
+ausgeschaltet bleibt, bis du einen Schlüssel eingibst. Lade `grafite_0.5.0_amd64.deb` herunter und gib dann in dem
 Ordner, in dem du es gespeichert hast, Folgendes ein:
 
 ```bash
-sudo apt install ./grafite_0.4.1_amd64.deb
+sudo apt install ./grafite_0.5.0_amd64.deb
 ```
 
 Du kannst das Paket auch selbst erstellen. Dieses Repository enthält den kostenlosen Teil von Grafite. Erstelle sein
@@ -22,7 +22,7 @@ Paket mit `packaging/build-deb.sh`, nachdem du installiert hast, was unter [Komp
 liegt es im Ordner `dist`. Dann:
 
 ```bash
-sudo apt install ./dist/grafite_0.4.1_amd64.deb
+sudo apt install ./dist/grafite_0.5.0_amd64.deb
 ```
 
 Nötig ist mindestens Qt 6.4, also Ubuntu 24.04, Debian 12 oder eine darauf aufbauende Distribution. Ein Paket passt zu der
@@ -45,6 +45,20 @@ Shops: Um diese zu entfernen, nutze vorher „Abmelden“ in den Einstellungen.
   und die Optionen, in derselben Schreibweise wie bei Steam (`VARIABLE=1 programm %command% -argument`).
 - **Designs:** in den Einstellungen. Jedes Design lässt sich kopieren, bearbeiten, exportieren und importieren.
 - **Was soll ich spielen?:** Du sagst, wie viel Zeit du hast, und Grafite schlägt ein spielbereites Spiel vor und sagt, warum.
+- **Aus einem anderen Launcher kommen:** „Spiel hinzufügen“, „Aus einem anderen Launcher…“ findet die Spiele von Lutris, Heroic und
+  Bottles und die, die du von Hand zu Steam hinzugefügt hast. Sie behalten Prefix, Argumente und Stunden; der andere Launcher
+  funktioniert weiter wie bisher.
+- **Ein Spiel finden:** Der Filterknopf verbindet Status, Bewertung, Genre, Shop und mehr. Mit `Strg` und Klick wählst du mehrere aus,
+  um sie zusammen zu ändern. Ein Spiel, das du in mehreren Shops hast, lässt sich nur einmal zeigen.
+- **Die Seite eines Spiels:** Halte fest, wie weit du bist und wie gut es dir gefällt. Auf Wunsch sucht Grafite Beschreibung,
+  Neuigkeiten und was ProtonDB dazu sagt, wie es unter Linux läuft. Bei Steam-Spielen zeigt es die Errungenschaften.
+- **Kostenlose Spiele:** die, die Epic gerade verschenkt, und die nächsten. Auf Wunsch sagt Grafite Bescheid, wenn sie wechseln.
+- **Windows-Spiele:** „Proton-Versionen…“ in den Einstellungen lädt GE-Proton herunter. Im Reiter „Start“ eines Spiels fügst du mit
+  einem Klick fehlende Komponenten hinzu (dafür brauchst du winetricks), dazu ein Bildraten-Limit, die Grafikkarte und Befehle
+  davor und danach.
+- **Speicherplatz:** die größten Spiele und die Windows-Dateien von Spielen, die du nicht mehr hast.
+- **Immer zur Hand:** In den Einstellungen kannst du Grafite im Infobereich lassen, ein Design für die Nacht wählen und dir Bescheid
+  sagen lassen, wenn eine neue Version da ist.
 - **Ein Spiel startet nicht?** Auf seiner Seite prüft „Warum startet es nicht?“ das Spiel und liest die Fehler des letzten
   Starts. Wenn es geht, schlägt Grafite die Lösung vor und wendet sie mit einem Klick an.
 - **Gerade heruntergeladene Spiele:** Landet im Download-Ordner etwas, das wie ein Spiel aussieht, bietet Grafite an, es
@@ -55,7 +69,7 @@ Shops: Um diese zu entfernen, nutze vorher „Abmelden“ in den Einstellungen.
 
 ## Grafite Pro
 
-Zwölf Extras, die du mit einem Schlüssel einschaltest. Alles andere ist kostenlos und bleibt es.
+Vierzehn Extras, die du mit einem Schlüssel einschaltest. Alles andere ist kostenlos und bleibt es.
 
 Der Code von Pro wird hier nicht veröffentlicht: Er steckt nur im [fertigen
 Paket](https://github.com/crepuscolohh/grafite/releases/latest). Eine aus diesem Repository kompilierte Kopie hat alles
@@ -68,6 +82,8 @@ andere und nutzt dieselbe Bibliothek: Beim Wechsel zwischen beiden geht nichts v
 - **Controller-Modus** (`F11`): deine Spiele im Vollbild, mit Controller oder Tastatur auszuwählen.
 - **Fernbedienung per Telefon:** QR-Code scannen, dann Spiele per Telefon starten und beenden, ohne etwas zu installieren.
 - **Statistik und dein Jahr:** wann du spielst, wie viel und was, mit einem Bild als Zusammenfassung zum Speichern.
+- **Ziele:** zum Beispiel zwölf Spiele in diesem Jahr durchspielen oder höchstens zehn Stunden pro Woche spielen.
+- **Wunschliste:** die Spiele, die du gern hättest, mit ihrem Preis bei Steam und dem niedrigsten bisher; auf Wunsch mit Hinweis, wenn er fällt.
 - **Album:** die Bildschirmfotos vom Spielen, nach Spiel sortiert. Die Originale bleiben, wo sie sind.
 - **Tagebuch:** Wenn du aufhörst, zwei Worte dazu, wo du stehst; beim nächsten Mal erinnert dich Grafite daran.
 - **Startprofile:** dasselbe Spiel mit anderen Argumenten und Optionen, neben „Spielen“ auszuwählen.
@@ -109,16 +125,16 @@ Um eine hinzuzufügen, kopiere `i18n/it.json`, benenne die Datei nach dem Sprach
 
 - Es ersetzt nicht das Programm von Steam: Dessen Spiele brauchen es zum Starten. Käufe, Freunde und Workshop bleiben dort.
 - Es kauft keine Spiele und zeigt nicht die Schaufenster von Epic, GOG und Amazon: Dafür gibt es deren Websites.
-- Es installiert nicht die zusätzlichen Windows-Komponenten (zum Beispiel Visual C++), die manche Spiele von Epic und GOG
-  verlangen. Startet ein Spiel deshalb nicht, füge sie mit winetricks zu seinem Prefix hinzu.
+- Es installiert nicht von sich aus die zusätzlichen Windows-Komponenten (zum Beispiel Visual C++), die manche Spiele von Epic
+  und GOG verlangen: Startet ein Spiel deshalb nicht, fügst du sie in seinem Reiter „Start“ hinzu.
 - Es installiert keine Spiele, die Epic einem anderen Programm überlässt, etwa der EA-App oder Ubisoft Connect: Es sagt das vorher.
 - Es gleicht Spielstände nicht mit der Cloud der Shops ab. Mit Pro kannst du die Kopien in einen Ordner legen, der sich selbst
   synchronisiert.
 
 ## Daten und Netz
 
-Alles liegt in `~/.local/share/grafite`; Spiele aus den Shops kommen in den Ordner, den du wählst. Die Dateien von Steam werden
-nur gelesen. Grafite nutzt das Netz nur in diesen Fällen:
+Alles liegt in `~/.local/share/grafite`; Spiele aus den Shops kommen in den Ordner, den du wählst. Die Dateien von Steam und den
+anderen Launchern werden nur gelesen. Grafite nutzt das Netz nur in diesen Fällen:
 
 - **Titelbilder:** Es sucht sie im öffentlichen Steam-Katalog, wenn du es verlangst oder die Option einschaltest. Gesendet
   werden die Titel der Spiele.
@@ -127,6 +143,15 @@ nur gelesen. Grafite nutzt das Netz nur in diesen Fällen:
   [gogdl](https://github.com/Heroic-Games-Launcher/heroic-gogdl) für GOG und
   [nile](https://github.com/imLinguin/nile) für Amazon. Sie sind frei, nicht offiziell und werden erst nach deiner Zustimmung
   von GitHub heruntergeladen; Grafite prüft, ob jede Datei genau die erwartete ist.
+- **Infos zu den Spielen:** wenn du es verlangst oder die Option einschaltest. Der Name des Spiels geht an den öffentlichen
+  Steam-Katalog, seine Steam-Nummer an ProtonDB.
+- **Kostenlose Spiele:** Wenn du die Seite öffnest, oder ein paar Mal am Tag, falls du den Hinweis einschaltest, fragt es bei Epic nach
+  der Liste. Gesendet wird nur dein Land.
+- **Versionen von Proton und Grafite:** Es fragt bei GitHub nach, wenn du den Knopf drückst; nach Grafite auch einmal am Tag, falls du
+  den Hinweis einschaltest. GE-Proton wird nur heruntergeladen, wenn du es auswählst, und Grafite prüft, ob die Datei die
+  veröffentlichte ist.
+- **Windows-Komponenten:** winetricks lädt sie von ihren Herstellern, nur wenn du eine hinzufügst.
+- **Wunschliste (Pro):** Die Wörter, nach denen du suchst, und die Nummern der Spiele auf der Liste gehen an den Steam-Katalog, mit deinem Land.
 - **Grafite Pro:** nur, wenn du es einschaltest. Der Lizenzserver bekommt den Schlüssel und einen anonymen Code dieses
   Computers, nie deine Spiele. Beim Start, höchstens alle zwei Wochen, fragt es, ob die Lizenz noch gilt.
 - **Fernbedienung per Telefon:** aus, bis du sie einschaltest. Sie antwortet nur den Telefonen, die du koppelst, in deinem

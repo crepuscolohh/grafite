@@ -13,6 +13,9 @@ Rectangle {
     signal pad()
     signal stats()
     signal album()
+    signal wishes()
+    signal free()
+    signal storage()
     signal suggest()
     signal newCollection()
     signal editCollection(var collection)
@@ -59,6 +62,9 @@ Rectangle {
                 onClicked: root.downloads()
             }
             NavItem { text: qsTr("What shall I play?"); iconName: "dice"; onClicked: root.suggest() }
+            NavItem { text: qsTr("Free games"); iconName: "gift"; current: root.page === "free"; onClicked: root.free() }
+            NavItem { text: qsTr("Disk space"); iconName: "disk"; current: root.page === "storage"; onClicked: root.storage() }
+            NavItem { visible: Pro.included; text: qsTr("Wishlist"); iconName: "bookmark"; tag: Pro.active ? "" : "Pro"; current: root.page === "wishes"; onClicked: root.wishes() }
             NavItem { visible: Pro.included; text: qsTr("Statistics"); iconName: "stats"; tag: Pro.active ? "" : "Pro"; current: root.page === "stats"; onClicked: root.stats() }
             NavItem { visible: Pro.included; text: qsTr("Album"); iconName: "image"; tag: Pro.active ? "" : "Pro"; current: root.page === "album"; onClicked: root.album() }
             NavItem { visible: Pro.included; text: qsTr("Controller mode"); iconName: "gamepad"; tag: Pro.active ? "" : "Pro"; onClicked: root.pad() }

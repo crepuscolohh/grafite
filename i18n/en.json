@@ -19,6 +19,10 @@
     "one": "%n game added.",
     "other": "%n games added."
   },
+  "%n game(s) added. Nothing changed in the other launcher.": {
+    "one": "%n game added. Nothing changed in the other launcher.",
+    "other": "%n games added. Nothing changed in the other launcher."
+  },
   "%n game(s) found": {
     "one": "%n game found",
     "other": "%n games found"
@@ -26,6 +30,14 @@
   "%n game(s) have no cover on this computer.": {
     "one": "%n game has no cover on this computer.",
     "other": "%n games have no cover on this computer."
+  },
+  "%n game(s) removed from the library.": {
+    "one": "%n game removed from the library.",
+    "other": "%n games removed from the library."
+  },
+  "%n game(s) to go. Slowly, because the catalogue accepts few requests at a time.": {
+    "one": "%n game to go. Slowly, because the catalogue accepts few requests at a time.",
+    "other": "%n games to go. Slowly, because the catalogue accepts few requests at a time."
   },
   "%n installed": {
     "one": "%n installed",
@@ -47,13 +59,37 @@
     "one": "%n played before",
     "other": "%n played before"
   },
+  "%n selected": {
+    "one": "%n selected",
+    "other": "%n selected"
+  },
   "%n session(s)": {
     "one": "%n session",
     "other": "%n sessions"
   },
+  "%n star(s)": {
+    "one": "%n star",
+    "other": "%n stars"
+  },
+  "%n star(s) or more": {
+    "one": "%n star or more",
+    "other": "%n stars or more"
+  },
   "Add %n game(s)": {
     "one": "Add the game",
     "other": "Add %n games"
+  },
+  "It is missing for %n game(s). With it you can filter the library by genre.": {
+    "one": "It is missing for %n game. With it you can filter the library by genre.",
+    "other": "It is missing for %n games. With it you can filter the library by genre."
+  },
+  "Remove %n game(s) from the library?": {
+    "one": "Remove %n game from the library?",
+    "other": "Remove %n games from the library?"
+  },
+  "chosen by %n game(s)": {
+    "one": "chosen by %n game",
+    "other": "chosen by %n games"
   },
   "copies of the saves of %n game(s)": {
     "one": "copies of the saves of %n game",

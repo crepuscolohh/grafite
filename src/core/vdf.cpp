@@ -1,6 +1,8 @@
 #include "core/vdf.h"
 
 #include <QFile>
+#include <QtEndian>
+#include <cstring>
 
 namespace grafite {
 namespace {
@@ -90,6 +92,54 @@ private:
     const char *end;
 };
 
+bool readBinary(const char *&p, const char *end, VdfNode &parent, int depth) {
+    if (depth > kMaxDepth)
+        return false;
+    auto text = [&](QString &out) {
+        const char *stop = p < end ? static_cast<const char *>(memchr(p, 0, size_t(end - p))) : nullptr;
+        if (!stop)
+            return false;
+        out = QString::fromUtf8(p, stop - p);
+        p = stop + 1;
+        return true;
+    };
+    while (p < end) {
+        const char type = *p++;
+        if (type == 8 || type == 11)
+            return true;
+        VdfNode node;
+        if (!text(node.key))
+            return false;
+        const qsizetype left = end - p;
+        switch (type) {
+        case 0:
+            node.isObject = true;
+            if (!readBinary(p, end, node, depth + 1))
+                return false;
+            break;
+        case 1:
+            if (!text(node.value))
+                return false;
+            break;
+        case 2: case 3: case 4: case 6:
+            if (left < 4)
+                return false;
+            node.value = type == 3 ? QString::number(qFromLittleEndian<float>(p)) : QString::number(qFromLittleEndian<qint32>(p));
+            p += 4;
+            break;
+        case 7: case 10:
+            if (left < 8)
+                return false;
+            node.value = type == 7 ? QString::number(qFromLittleEndian<quint64>(p)) : QString::number(qFromLittleEndian<qint64>(p));
+            p += 8;
+            break;
+        default: return false;
+        }
+        parent.children.push_back(std::move(node));
+    }
+    return depth == 0; // alcuni file finiscono senza il segno di chiusura
+}
+
 } // namespace
 
 const VdfNode *VdfNode::child(QStringView name) const {
@@ -125,6 +175,22 @@ std::optional<VdfNode> parseVdfFile(const QString &path) {
     if (!f.open(QIODevice::ReadOnly))
         return std::nullopt;
     return parseVdf(f.readAll());
+}
+
+std::optional<VdfNode> parseBinaryVdf(const QByteArray &data) {
+    VdfNode root;
+    root.isObject = true;
+    const char *p = data.constData();
+    if (!readBinary(p, p + data.size(), root, 0) || root.children.empty())
+        return std::nullopt;
+    return root;
+}
+
+std::optional<VdfNode> parseBinaryVdfFile(const QString &path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return std::nullopt;
+    return parseBinaryVdf(f.readAll());
 }
 
 } // namespace grafite

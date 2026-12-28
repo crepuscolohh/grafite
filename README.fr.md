@@ -9,11 +9,11 @@ applications et ceux téléchargés ailleurs. Il est écrit en C++ avec Qt 6, po
 
 Le plus rapide est le [paquet déjà prêt](https://github.com/crepuscolohh/grafite/releases/latest), pour les PC 64 bits
 (amd64). Il a été créé sur une distribution basée sur Ubuntu 24.04 et contient aussi Grafite Pro, qui reste désactivé
-tant que vous n'entrez pas de clé. Téléchargez `grafite_0.4.1_amd64.deb`, puis, depuis le dossier où vous l'avez
+tant que vous n'entrez pas de clé. Téléchargez `grafite_0.5.0_amd64.deb`, puis, depuis le dossier où vous l'avez
 enregistré :
 
 ```bash
-sudo apt install ./grafite_0.4.1_amd64.deb
+sudo apt install ./grafite_0.5.0_amd64.deb
 ```
 
 Vous pouvez aussi le créer vous-même. Ce dépôt contient la partie gratuite de Grafite. Créez son paquet avec
@@ -21,7 +21,7 @@ Vous pouvez aussi le créer vous-même. Ce dépôt contient la partie gratuite d
 le dossier `dist`. Puis :
 
 ```bash
-sudo apt install ./dist/grafite_0.4.1_amd64.deb
+sudo apt install ./dist/grafite_0.5.0_amd64.deb
 ```
 
 Il faut au moins Qt 6.4, donc Ubuntu 24.04, Debian 12 ou une distribution qui en dérive. Un paquet convient à la distribution
@@ -45,6 +45,20 @@ boutiques : pour les retirer, utilisez d'abord « Se déconnecter » dans les
   les options, avec la même syntaxe que Steam (`VARIABLE=1 programme %command% -argument`).
 - **Thèmes :** dans les réglages. Chaque thème peut être copié, modifié, exporté et importé.
 - **À quoi jouer ? :** vous dites combien de temps vous avez et Grafite propose un jeu déjà prêt, en expliquant pourquoi.
+- **Venir d'un autre lanceur :** « Ajouter un jeu », « Depuis un autre lanceur… » trouve les jeux de Lutris, Heroic et Bottles et ceux
+  que vous avez ajoutés à Steam à la main. Ils gardent leur prefix, leurs arguments et leurs heures ; l'autre lanceur continue de
+  marcher comme avant.
+- **Trouver un jeu :** le bouton des filtres combine statut, note, genre, boutique et plus. Avec `Ctrl` et un clic, vous en
+  sélectionnez plusieurs, à modifier ensemble. Un jeu que vous avez dans plusieurs boutiques peut n'être affiché qu'une fois.
+- **La page d'un jeu :** notez où vous en êtes et à quel point il vous plaît. Si vous le demandez, Grafite cherche la description, les
+  actualités et ce que dit ProtonDB de son fonctionnement sous Linux. Pour les jeux Steam, il montre les succès.
+- **Jeux gratuits :** ceux qu'Epic offre ces jours-ci et les prochains. Si vous voulez, il vous prévient quand ils changent.
+- **Jeux Windows :** « Versions de Proton… » dans les réglages télécharge GE-Proton. Dans l'onglet « Lancement » d'un jeu, vous ajoutez en
+  un clic les composants qui lui manquent (il faut winetricks), une limite d'images par seconde, la carte graphique, des commandes
+  avant et après.
+- **Espace disque :** les plus gros jeux, et les fichiers Windows laissés par des jeux que vous n'avez plus.
+- **Toujours à portée :** dans les réglages, vous pouvez garder Grafite dans la zone de notification, choisir un thème pour la nuit et
+  être prévenu quand une nouvelle version sort.
 - **Un jeu ne démarre pas ?** Sur sa page, « Pourquoi ne démarre-t-il pas ? » vérifie le jeu et lit les erreurs du dernier
   lancement. Quand c'est possible, Grafite propose la correction et l'applique en un clic.
 - **Jeux tout juste téléchargés :** quand quelque chose qui ressemble à un jeu arrive dans le dossier Téléchargements, Grafite
@@ -55,7 +69,7 @@ boutiques : pour les retirer, utilisez d'abord « Se déconnecter » dans les
 
 ## Grafite Pro
 
-Douze fonctions de plus, qui s'activent avec une clé. Tout le reste est gratuit et le restera.
+Quatorze fonctions de plus, qui s'activent avec une clé. Tout le reste est gratuit et le restera.
 
 Le code de Pro n'est pas publié ici : il se trouve seulement dans le [paquet déjà
 prêt](https://github.com/crepuscolohh/grafite/releases/latest). Une copie compilée depuis ce dépôt a tout le reste et
@@ -68,6 +82,8 @@ utilise la même bibliothèque : passer de l'une à l'autre ne fait rien perdre
 - **Mode manette** (`F11`) : vos jeux en plein écran, à choisir à la manette ou au clavier.
 - **Télécommande sur téléphone :** scannez un code QR, puis lancez et arrêtez les jeux depuis le téléphone, sans rien installer.
 - **Statistiques et votre année :** quand vous jouez, combien et à quoi, avec une image récapitulative à enregistrer.
+- **Objectifs personnels :** par exemple finir douze jeux cette année, ou ne pas jouer plus de dix heures par semaine.
+- **Liste de souhaits :** les jeux qui vous font envie, avec leur prix sur Steam et le plus bas constaté ; si vous voulez, un avis quand il baisse.
 - **Album :** les captures faites en jouant, triées par jeu. Les originales restent où elles sont.
 - **Journal :** quand vous arrêtez, deux mots sur l'endroit où vous en êtes ; la fois suivante, Grafite vous le rappelle.
 - **Profils de lancement :** le même jeu avec d'autres arguments et options, à choisir à côté de « Jouer ».
@@ -109,8 +125,8 @@ Pour en ajouter une, copiez `i18n/it.json`, donnez au fichier le code de la lang
 
 - Il ne remplace pas le programme de Steam : ses jeux en ont besoin pour démarrer. Achats, amis et Workshop restent là-bas.
 - Il n'achète pas de jeux et ne montre pas les vitrines d'Epic, GOG et Amazon : leurs sites sont faits pour cela.
-- Il n'installe pas les composants Windows supplémentaires (Visual C++, par exemple) que demandent certains jeux d'Epic et GOG.
-  Si un jeu ne démarre pas à cause de cela, ajoutez-les à son prefix avec winetricks.
+- Il n'installe pas de lui-même les composants Windows supplémentaires (Visual C++, par exemple) que demandent certains jeux d'Epic
+  et GOG : si un jeu ne démarre pas à cause de cela, vous les ajoutez depuis son onglet « Lancement ».
 - Il n'installe pas les jeux qu'Epic confie à un autre programme, comme l'application d'EA ou Ubisoft Connect : il prévient avant.
 - Il ne synchronise pas les sauvegardes avec le cloud des boutiques. Avec Pro, vous pouvez mettre les copies dans un dossier qui
   se synchronise tout seul.
@@ -118,7 +134,7 @@ Pour en ajouter une, copiez `i18n/it.json`, donnez au fichier le code de la lang
 ## Données et réseau
 
 Tout est dans `~/.local/share/grafite` ; les jeux des boutiques vont dans le dossier que vous choisissez. Les fichiers de Steam
-sont seulement lus. Grafite n'utilise le réseau que dans ces cas :
+et des autres lanceurs sont seulement lus. Grafite n'utilise le réseau que dans ces cas :
 
 - **Jaquettes :** il les cherche dans le catalogue public de Steam, si vous le demandez ou si vous activez l'option. Il envoie
   les titres des jeux.
@@ -128,6 +144,15 @@ sont seulement lus. Grafite n'utilise le réseau que dans ces cas :
   [gogdl](https://github.com/Heroic-Games-Launcher/heroic-gogdl) pour GOG et
   [nile](https://github.com/imLinguin/nile) pour Amazon. Ils sont libres, non officiels, et téléchargés depuis GitHub seulement
   après votre accord ; Grafite vérifie que chaque fichier est exactement celui attendu.
+- **Informations sur les jeux :** si vous le demandez ou si vous activez l'option. Le nom du jeu va au catalogue public de Steam, son
+  numéro Steam à ProtonDB.
+- **Jeux gratuits :** quand vous ouvrez la page, ou quelques fois par jour si vous activez l'avis, il demande la liste à Epic. Il n'envoie
+  que votre pays.
+- **Versions de Proton et de Grafite :** il les demande à GitHub quand vous appuyez sur le bouton ; celles de Grafite aussi une fois par
+  jour, si vous activez l'avis. GE-Proton n'est téléchargé que si vous le choisissez, et Grafite vérifie que le fichier est bien celui qui a
+  été publié.
+- **Composants Windows :** winetricks les télécharge chez leurs éditeurs, seulement quand vous en ajoutez un.
+- **Liste de souhaits (Pro) :** les mots que vous cherchez et les numéros des jeux de la liste vont au catalogue de Steam, avec votre pays.
 - **Grafite Pro :** seulement si vous l'activez. Le serveur de licences reçoit la clé et un code anonyme de cet ordinateur,
   jamais vos jeux. Au démarrage, au plus une fois toutes les deux semaines, il demande si la licence est toujours valable.
 - **Télécommande sur téléphone :** éteinte tant que vous ne l'activez pas. Elle ne répond qu'aux téléphones que vous associez,

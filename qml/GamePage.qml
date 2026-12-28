@@ -10,6 +10,9 @@ Flickable {
     signal collectionRequested(string id)
     signal proRequested()
     signal diagnosisRequested(string id)
+    signal componentsRequested(string id)
+    signal openRequested(string id)
+    readonly property var facts: Discover.facts
     readonly property var game: App.current
     readonly property bool steam: game.kind === 2
     readonly property var task: Stores.tasks[game.id] || null
@@ -100,6 +103,16 @@ Flickable {
             visible: tabs.index === 0
             width: parent.width; spacing: 24
             Flow {
+                width: parent.width; spacing: 16
+                Choice { width: 180; value: root.game.status || 0; options: [{ id: 0, name: qsTr("No status") }, { id: 1, name: qsTr("To play") }, { id: 2, name: qsTr("Playing") }, { id: 3, name: qsTr("Finished") }, { id: 4, name: qsTr("Given up") }]; onPicked: id => root.set("status", id); Accessible.name: qsTr("Status") }
+                Stars { rating: root.game.rating || 0; onPicked: rating => root.set("rating", rating) }
+                Repeater { // lo stesso gioco in un altro negozio
+                    model: root.game.twins || []
+                    Btn { required property var modelData; flat: true; iconName: modelData.ready ? "check" : "store"; text: qsTr("Also on %1").arg(App.sourceName(modelData.source)); onClicked: root.openRequested(modelData.id) }
+                }
+            }
+            Txt { visible: text; width: Math.min(parent.width, 760); wrapMode: Text.Wrap; lineHeight: 1.25; text: root.facts.about || "" }
+            Flow {
                 width: parent.width; spacing: 40
                 component Fact: Column {
                     property string name
@@ -114,7 +127,24 @@ Flickable {
                 Fact { name: qsTr("Comes from"); value: App.sourceName(root.game.source || 0) }
                 Fact { name: qsTr("Made for"); value: root.game.kind === 0 ? "Linux" : "Windows"; visible: !!root.game.store }
                 Fact { name: qsTr("Runs with"); value: root.game.runnerName || qsTr("Nothing installed"); visible: root.windows }
+                Fact { name: qsTr("Made by"); value: root.facts.by || ""; visible: !!value }
+                Fact { name: qsTr("Genre"); value: root.facts.genres || ""; visible: !!value }
+                Fact { name: qsTr("Released"); value: root.facts.released || ""; visible: !!value }
+                Fact { name: "Metacritic"; value: root.facts.score || ""; visible: !!root.facts.score }
+                Fact { name: qsTr("Controller"); value: qsTr("Fully supported"); visible: !!root.facts.controller }
             }
+            Column {
+                visible: !!root.game.id && root.game.source !== 1 && !root.facts.known
+                width: Math.min(parent.width, 640); spacing: 8
+                Btn { enabled: !Discover.looking; iconName: "search"; text: Discover.looking ? qsTr("Looking it up…") : qsTr("Look up information and news"); onClicked: Discover.look(root.game.id) }
+                Txt { width: parent.width; wrapMode: Text.Wrap; soft: true; size: 13; text: root.facts.missing ? qsTr("The Steam catalogue has no game with exactly this name.") : qsTr("Sends the name of this game to the public Steam catalogue, and its Steam number to ProtonDB.") }
+            }
+            Setting {
+                visible: !!root.facts.proton
+                label: qsTr("On Linux, according to ProtonDB")
+                Btn { text: root.facts.protonName || ""; iconName: "wrench"; tip: qsTr("Read what other players say"); onClicked: Discover.openPage(root.facts.protonPage) }
+            }
+            Achievements { width: parent.width }
             ProPart { part: "DiaryPart"; host: root; width: Math.min(parent.width, 640) }
             Setting {
                 label: qsTr("Collections")
@@ -136,6 +166,29 @@ Flickable {
             Setting {
                 label: qsTr("Notes")
                 Area { width: parent.width; height: Math.max(90, implicitHeight); value: root.game.notes || ""; placeholderText: qsTr("Where you left off, codes, things to remember…"); onEdited: text => root.set("notes", text) }
+            }
+            Setting {
+                label: qsTr("News")
+                visible: (root.facts.news || []).length > 0
+                Column {
+                    width: Math.min(parent.width, 760); spacing: 2
+                    Repeater {
+                        model: root.facts.news || []
+                        AbstractButton {
+                            id: story
+                            required property var modelData
+                            width: parent.width; height: Math.round(34 * Theme.fontScale); hoverEnabled: true
+                            Accessible.name: modelData.title
+                            onClicked: Discover.openPage(modelData.url)
+                            contentItem: Item {
+                                Txt { anchors { left: parent.left; right: storyDate.left; rightMargin: 16; verticalCenter: parent.verticalCenter } text: story.modelData.title; font.underline: story.hovered; wrapMode: Text.WrapAnywhere; maximumLineCount: 1 }
+                                Txt { id: storyDate; anchors { right: parent.right; verticalCenter: parent.verticalCenter } soft: true; size: 13; text: story.modelData.when }
+                            }
+                            background: Rectangle { color: "transparent"; radius: Theme.radius; border.width: story.visualFocus ? 2 : 0; border.color: Theme.accent }
+                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                        }
+                    }
+                }
             }
             Setting {
                 label: qsTr("Latest sessions")
@@ -215,6 +268,25 @@ Flickable {
                 Toggle { visible: !root.windows && !root.rom; width: parent.width; text: qsTr("Open in a terminal"); hint: qsTr("For games that run as text."); on: !!root.game.terminal; onSwitched: on => root.set("terminal", on) }
             }
             Setting {
+                label: qsTr("Frame limit")
+                hint: qsTr("Less heat and noise, steadier motion. It works with Windows games, and with any game that uses MangoHud or Gamescope.")
+                Choice { width: 220; value: root.game.fpsLimit || 0; options: [0, 30, 40, 48, 60, 72, 75, 90, 120, 144, 165, 240].map(n => ({ id: n, name: n ? n + " FPS" : qsTr("No limit") })); onPicked: id => root.set("fpsLimit", id) }
+            }
+            Setting {
+                visible: App.gpus.length > 1 || !!root.game.gpu
+                label: qsTr("Graphics card")
+                Choice { width: parent.width; value: root.game.gpu || ""; options: [{ id: "", name: qsTr("The system chooses") }].concat(App.gpus); onPicked: id => root.set("gpu", id) }
+            }
+            Setting {
+                label: qsTr("Before and after the game")
+                hint: qsTr("Commands to run before it starts and after it closes, for example to change the screen resolution.")
+                Column {
+                    width: parent.width; spacing: 8
+                    Field { width: parent.width; font.family: "monospace"; value: root.game.beforeRun || ""; placeholderText: qsTr("Before"); Accessible.name: placeholderText; onEdited: text => root.set("beforeRun", text) }
+                    Field { width: parent.width; font.family: "monospace"; value: root.game.afterRun || ""; placeholderText: qsTr("After"); Accessible.name: placeholderText; onEdited: text => root.set("afterRun", text) }
+                }
+            }
+            Setting {
                 label: qsTr("Environment variables")
                 hint: qsTr("One per line, as NAME=value.")
                 Area { width: parent.width; height: Math.max(72, implicitHeight); font.family: "monospace"; value: root.game.environment || ""; onEdited: text => root.set("environment", text) }
@@ -242,6 +314,7 @@ Flickable {
                         width: parent.width; spacing: 8
                         Btn { text: qsTr("Run another program here…"); onClicked: App.prefixTool(root.game.id, "run") }
                         Btn { text: qsTr("Wine settings"); onClicked: App.prefixTool(root.game.id, "winecfg") }
+                        Btn { text: qsTr("Add components…"); onClicked: root.componentsRequested(root.game.id) }
                         Btn { text: "Winetricks"; enabled: App.tools.winetricks || App.tools.umu; onClicked: App.prefixTool(root.game.id, "winetricks") }
                         Btn { text: qsTr("Open the folder"); onClicked: App.openPath(root.game.prefixPath) }
                     }

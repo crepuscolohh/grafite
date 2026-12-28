@@ -63,6 +63,7 @@ public:
     QVariantList themes() const;
 
     Q_INVOKABLE void select(const QString &id);
+    void wear(const QString &id); // lo mostra senza ricordarlo come scelta
     Q_INVOKABLE void edit();
     Q_INVOKABLE void setColor(const QString &key, const QString &color);
     Q_INVOKABLE void set(const QString &property, const QVariant &value);

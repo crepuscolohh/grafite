@@ -9,10 +9,10 @@ aplicaciones y los descargados en otros sitios. Está escrito en C++ con Qt 6, p
 
 Lo más rápido es el [paquete ya preparado](https://github.com/crepuscolohh/grafite/releases/latest), para PC de 64 bits
 (amd64). Se creó en una distribución basada en Ubuntu 24.04 y contiene también Grafite Pro, que permanece desactivado
-hasta que introduces una clave. Descarga `grafite_0.4.1_amd64.deb` y luego, desde la carpeta donde lo has guardado:
+hasta que introduces una clave. Descarga `grafite_0.5.0_amd64.deb` y luego, desde la carpeta donde lo has guardado:
 
 ```bash
-sudo apt install ./grafite_0.4.1_amd64.deb
+sudo apt install ./grafite_0.5.0_amd64.deb
 ```
 
 También puedes crearlo tú. Este repositorio contiene la parte gratuita de Grafite. Crea su paquete con
@@ -20,7 +20,7 @@ También puedes crearlo tú. Este repositorio contiene la parte gratuita de Graf
 `dist`. Luego:
 
 ```bash
-sudo apt install ./dist/grafite_0.4.1_amd64.deb
+sudo apt install ./dist/grafite_0.5.0_amd64.deb
 ```
 
 Hace falta Qt 6.4 o posterior, es decir, Ubuntu 24.04, Debian 12 o una distribución derivada de ellas. Un paquete sirve para
@@ -42,6 +42,18 @@ tiendas: para quitarlos usa antes «Cerrar sesión» en los ajustes.
   opciones, con la misma sintaxis que Steam (`VARIABLE=1 programa %command% -argumento`).
 - **Temas:** en los ajustes. Cada tema se puede copiar, editar, exportar e importar.
 - **¿A qué juego?:** dices cuánto tiempo tienes y Grafite propone un juego ya listo, y explica por qué.
+- **Venir de otro launcher:** «Añadir un juego», «De otro launcher…» encuentra los juegos de Lutris, Heroic y Bottles y los que
+  añadiste a mano a Steam. Conservan su prefix, sus argumentos y sus horas; el otro launcher sigue funcionando como antes.
+- **Encontrar un juego:** el botón de los filtros combina estado, nota, género, tienda y más. Con `Ctrl` y clic eliges varios,
+  para cambiarlos a la vez. Un juego que tienes en varias tiendas se puede mostrar una sola vez.
+- **La página de un juego:** marca por dónde vas y cuánto te gusta. Si lo pides, Grafite busca la descripción, las noticias y lo que dice
+  ProtonDB sobre cómo funciona en Linux. En los juegos de Steam muestra los logros.
+- **Juegos gratis:** los que Epic regala estos días y los próximos. Si quieres, te avisa cuando cambian.
+- **Juegos de Windows:** «Versiones de Proton…» en los ajustes descarga GE-Proton. En la pestaña «Inicio» de un juego añades con un
+  clic los componentes que le faltan (hace falta winetricks), un límite de fotogramas, la tarjeta gráfica y órdenes para antes y después.
+- **Espacio en disco:** los juegos más grandes y los archivos de Windows que dejaron juegos que ya no tienes.
+- **Siempre a mano:** en los ajustes puedes dejar Grafite en la bandeja del sistema, elegir un tema para la noche y pedir que te avise
+  cuando salga una versión nueva.
 - **¿Un juego no se inicia?** En su página, «¿Por qué no se inicia?» revisa el juego y lee los errores del último inicio.
   Cuando puede, propone la solución y la aplica con un clic.
 - **Juegos recién descargados:** cuando llega a la carpeta de descargas algo que parece un juego, Grafite propone añadirlo. Se
@@ -52,7 +64,7 @@ tiendas: para quitarlos usa antes «Cerrar sesión» en los ajustes.
 
 ## Grafite Pro
 
-Doce funciones más, que se activan con una clave. Todo lo demás es gratis y lo seguirá siendo.
+Catorce funciones más, que se activan con una clave. Todo lo demás es gratis y lo seguirá siendo.
 
 El código de Pro no se publica aquí: solo está en el [paquete ya
 preparado](https://github.com/crepuscolohh/grafite/releases/latest). Una copia compilada desde este repositorio tiene
@@ -64,6 +76,8 @@ todo lo demás y usa la misma biblioteca: al pasar de una a otra no se pierde na
 - **Modo mando** (`F11`): tus juegos a pantalla completa, para elegir con el mando o con el teclado.
 - **Control desde el teléfono:** escaneas un código QR e inicias y detienes juegos desde el teléfono, sin instalar nada.
 - **Estadísticas y tu año:** cuándo juegas, cuánto y a qué, con una imagen de resumen para guardar.
+- **Metas:** por ejemplo, terminar doce juegos este año, o no jugar más de diez horas a la semana.
+- **Lista de deseos:** los juegos que te gustaría tener, con su precio en Steam y el más bajo visto; si quieres, un aviso cuando baja.
 - **Álbum:** las capturas que haces mientras juegas, ordenadas por juego. Las originales se quedan donde están.
 - **Diario:** cuando paras, dos palabras sobre dónde lo dejaste; la próxima vez Grafite te lo recuerda.
 - **Perfiles de inicio:** el mismo juego con argumentos y opciones distintos, para elegir junto a «Jugar».
@@ -105,15 +119,15 @@ vuelve a abrir Grafite.
 
 - No sustituye al programa de Steam: sus juegos lo necesitan para iniciarse. Compras, amigos y Workshop se quedan allí.
 - No compra juegos ni muestra los escaparates de Epic, GOG y Amazon: para eso están sus sitios.
-- No instala los componentes adicionales de Windows (por ejemplo, Visual C++) que piden algunos juegos de Epic y GOG.
-  Si un juego no se inicia por eso, añádelos a su prefix con winetricks.
+- No instala por su cuenta los componentes adicionales de Windows (por ejemplo, Visual C++) que piden algunos juegos de Epic y
+  GOG: si un juego no se inicia por eso, los añades tú desde su pestaña «Inicio».
 - No instala los juegos que Epic confía a otro programa, como la aplicación de EA o Ubisoft Connect: lo avisa antes.
 - No sincroniza las partidas con la nube de las tiendas. Con Pro puedes poner las copias en una carpeta que se sincronice sola.
 
 ## Datos y red
 
-Todo está en `~/.local/share/grafite`; los juegos de las tiendas van a la carpeta que elijas. Los archivos de Steam solo se
-leen. Grafite usa la red únicamente en estos casos:
+Todo está en `~/.local/share/grafite`; los juegos de las tiendas van a la carpeta que elijas. Los archivos de Steam y de los
+otros launchers solo se leen. Grafite usa la red únicamente en estos casos:
 
 - **Portadas:** las busca en el catálogo público de Steam, si lo pides o si activas la opción. Envía los títulos de los juegos.
 - **Tiendas:** solo las que conectes. Al abrirse, y cuando lo pides, lee la lista de juegos y sus versiones.
@@ -121,6 +135,13 @@ leen. Grafite usa la red únicamente en estos casos:
   [gogdl](https://github.com/Heroic-Games-Launcher/heroic-gogdl) para GOG y
   [nile](https://github.com/imLinguin/nile) para Amazon. Son libres, no oficiales, y se descargan de GitHub solo después de
   que aceptes; Grafite comprueba que cada archivo sea exactamente el previsto.
+- **Información de los juegos:** si la pides o si activas la opción. El nombre del juego va al catálogo público de Steam, y su número de
+  Steam a ProtonDB.
+- **Juegos gratis:** al abrir la página, o unas veces al día si activas el aviso, pide la lista a Epic. Solo envía tu país.
+- **Versiones de Proton y de Grafite:** las pregunta a GitHub cuando pulsas el botón; las de Grafite también una vez al día, si activas el
+  aviso. GE-Proton solo se descarga si lo eliges, y Grafite comprueba que el archivo es el publicado.
+- **Componentes de Windows:** winetricks los descarga de sus fabricantes, solo cuando añades uno.
+- **Lista de deseos (Pro):** las palabras que buscas y los números de los juegos de la lista van al catálogo de Steam, con tu país.
 - **Grafite Pro:** solo si lo activas. Al servidor de licencias llegan la clave y un código anónimo de este ordenador, nunca
   los juegos. Al abrirse, como mucho una vez cada dos semanas, pregunta si la licencia sigue siendo válida.
 - **Control desde el teléfono:** apagado hasta que lo actives. Solo responde a los teléfonos que vincules, en tu red de casa,

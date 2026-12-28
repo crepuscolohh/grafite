@@ -32,9 +32,9 @@ libs="$libs, libqt6sql6-sqlite, qml6-module-qtquick, qml6-module-qtquick-control
 pro=
 [ ! -f "$root/pro/CMakeLists.txt" ] || pro='
  .
- Grafite Pro, turned on with a licence key, adds twelve features, such as
+ Grafite Pro, turned on with a licence key, adds fourteen features, such as
  save backups, a full screen mode for controllers, a phone remote, play
- statistics and smart collections. Everything else is free.'
+ statistics, a wishlist and smart collections. Everything else is free.'
 
 mkdir -p "$work/pkg/DEBIAN" "$work/pkg/usr/share/doc/grafite"
 cp "$root/LICENSE" "$work/pkg/usr/share/doc/grafite/copyright"

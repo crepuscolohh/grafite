@@ -218,7 +218,7 @@ private slots:
             old.setDatabaseName(path);
             QVERIFY(old.open());
             QSqlQuery q(old);
-            for (const char *sql : {"DROP TABLE profiles", "DROP TABLE diary", "DROP TABLE shots", "ALTER TABLE collections DROP COLUMN rules", "PRAGMA user_version = 2"})
+            for (const char *sql : {"DROP TABLE profiles", "DROP TABLE diary", "DROP TABLE shots", "ALTER TABLE games DROP COLUMN gpu", "ALTER TABLE games DROP COLUMN fps_limit", "ALTER TABLE games DROP COLUMN before_run", "ALTER TABLE games DROP COLUMN after_run", "ALTER TABLE games DROP COLUMN status", "ALTER TABLE games DROP COLUMN status_at", "ALTER TABLE games DROP COLUMN rating", "ALTER TABLE games DROP COLUMN info", "ALTER TABLE collections DROP COLUMN rules", "PRAGMA user_version = 2"})
                 QVERIFY2(q.exec(sql), sql);
         }
         QSqlDatabase::removeDatabase("vecchio");

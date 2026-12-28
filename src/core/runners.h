@@ -21,11 +21,19 @@ struct Emulator {
     QStringList extensions; // minuscole, senza il punto
 };
 
+struct Gpu {
+    QString id;   // "pci-0000_01_00_0", come lo vuole Mesa
+    QString name;
+    bool nvidia = false; // con il driver di NVIDIA, che si sceglie in un altro modo
+};
+// Le schede grafiche del computer. Le cartelle si possono cambiare per le prove.
+QList<Gpu> findGpus(const QString &drm = QStringLiteral("/sys/class/drm"), const QString &names = QStringLiteral("/usr/share/misc/pci.ids"));
+
 struct Tools {
     QString umu, gamemode, mangohud, gamescope, winetricks;
 };
 
-QList<Runner> findRunners(const QString &home, const QStringList &steamRoots, const QStringList &steamLibraryPaths);
+QList<Runner> findRunners(const QString &home, const QStringList &steamRoots, const QStringList &steamLibraryPaths, const QString &ownRunners = {});
 // Prima il Proton stabile più recente, poi le altre versioni, poi Wine.
 const Runner *defaultRunner(const QList<Runner> &runners);
 QList<Emulator> knownEmulators(); // con il comando solo per quelli installati

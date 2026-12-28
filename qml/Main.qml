@@ -4,7 +4,7 @@ import Grafite 1.0
 
 ApplicationWindow {
     id: window
-    property string page: "library" // library, game, downloads, settings, pro, e quelle di Grafite Pro: stats, album
+    property string page: "library" // library, game, free, storage, downloads, settings, pro, e quelle di Grafite Pro: stats, album, wishes
     readonly property bool pad: !!proWindow.item && proWindow.item.pad // la modalità controller di Pro, che copre tutto
     property alias dialog: problem
     property bool leaving: false
@@ -13,6 +13,7 @@ ApplicationWindow {
     minimumWidth: 900; minimumHeight: 600
     visible: true
     title: "Grafite"
+    readonly property var extra: proWindow.item
     color: Theme.background
     palette.window: Theme.background
     palette.windowText: Theme.text
@@ -25,10 +26,14 @@ ApplicationWindow {
     function openLibrary() { page = "library"; library.focusView() }
     function addGame() { addSheet.start() }
     function newCollection() { nameSheet.ask(null, "") }
-    function quit() { leaving = true; close() }
+    function quit() { leaving = true; close(); if (Tray.on) Qt.quit() }
 
     onActiveChanged: if (active) App.rescanIfStale()
-    onClosing: close => { if (Stores.currentId && !leaving) { close.accepted = false; leaveSheet.open() } }
+    onClosing: close => {
+        if (leaving) return
+        if (Tray.on) { close.accepted = false; hide() } // resta nella barra di sistema, e i download continuano
+        else if (Stores.currentId) { close.accepted = false; leaveSheet.open() }
+    }
 
     Shortcut { sequence: "Ctrl+K"; enabled: !window.pad && !App.firstRun; onActivated: commands.start() }
     Shortcut { sequence: "Ctrl+F"; enabled: !window.pad; onActivated: sidebar.focusSearch() }
@@ -49,6 +54,11 @@ ApplicationWindow {
     }
 
     Connections {
+        target: Tray
+        function onSuggestRequested() { Tray.openRequested(); suggestSheet.start() }
+        function onQuitRequested() { window.quit() }
+    }
+    Connections {
         target: Extras
         function onArrived(candidates) { arrival.found = arrival.found.concat(candidates) }
         function onTransferChanged() { if (Extras.package.games !== undefined && !Extras.transferring && !moveSheet.opened) moveSheet.open() }
@@ -66,6 +76,9 @@ ApplicationWindow {
         onPad: proWindow.item.openPad()
         onStats: window.page = "stats"
         onAlbum: window.page = "album"
+        onWishes: window.page = "wishes"
+        onFree: window.page = "free"
+        onStorage: window.page = "storage"
         onSuggest: suggestSheet.start()
         onNewCollection: proWindow.item ? proWindow.item.newCollection() : window.newCollection()
         onEditCollection: collection => { collectionMenu.collection = collection; collectionMenu.popup() }
@@ -81,7 +94,12 @@ ApplicationWindow {
             onCollectionRequested: id => nameSheet.ask(null, id)
             onProRequested: window.page = "pro"
             onDiagnosisRequested: id => diagnosis.show(id)
+            onComponentsRequested: id => componentsSheet.show(id)
+            onOpenRequested: id => window.openGame(id)
         }
+        FreePage { anchors.fill: parent; visible: window.page === "free"; onConnectRequested: connectSheet.start(3) }
+        StoragePage { anchors.fill: parent; visible: window.page === "storage"; onOpen: id => window.openGame(id); onMenuFor: id => gameMenu.show(id); onProtonsRequested: protonsSheet.start() }
+        ProPart { anchors.fill: parent; part: "WishesPage"; host: window; wanted: window.page === "wishes" }
         ProPart { anchors.fill: parent; part: "StatsPage"; host: window; wanted: window.page === "stats" }
         ProPart { anchors.fill: parent; part: "AlbumPage"; host: window; wanted: window.page === "album" }
         ProPage { anchors.fill: parent; visible: window.page === "pro"; extra: proWindow.item }
@@ -96,6 +114,8 @@ ApplicationWindow {
             anchors.fill: parent; visible: window.page === "settings"; onDeleteTheme: themeSheet.open()
             onConnectStore: source => connectSheet.start(source)
             onOpenPro: window.page = "pro"
+            onImportRequested: importSheet.start()
+            onProtonsRequested: protonsSheet.start()
             onDisconnectStore: store => { signOutSheet.store = store; signOutSheet.open() }
         }
     }
@@ -213,7 +233,10 @@ ApplicationWindow {
         Entry { text: qsTr("Rename…"); onTriggered: nameSheet.ask(collectionMenu.collection, "") }
         Entry { text: qsTr("Delete the collection"); danger: true; iconName: "trash"; onTriggered: App.deleteCollection(collectionMenu.collection.id) }
     }
-    AddSheet { id: addSheet }
+    AddSheet { id: addSheet; onImportRequested: importSheet.start() }
+    ImportSheet { id: importSheet }
+    ProtonsSheet { id: protonsSheet }
+    ComponentsSheet { id: componentsSheet }
     SuggestSheet { id: suggestSheet; onOpenGame: id => window.openGame(id) }
     DiagnosisSheet { id: diagnosis; onLogRequested: id => logSheet.show(id) }
     CommandSheet {
@@ -224,7 +247,11 @@ ApplicationWindow {
             { name: qsTr("Add a game"), icon: "plus", run: () => window.addGame() },
             { name: qsTr("All games"), icon: "library", run: () => { App.games.section = "all"; window.openLibrary() } },
             { name: qsTr("Favorites"), icon: "heart", run: () => { App.games.section = "favorites"; window.openLibrary() } },
-            { name: qsTr("Downloads"), icon: "download", run: () => window.page = "downloads" }
+            { name: qsTr("Downloads"), icon: "download", run: () => window.page = "downloads" },
+            { name: qsTr("Free games"), icon: "gift", run: () => window.page = "free" },
+            { name: qsTr("Disk space"), icon: "disk", run: () => window.page = "storage" },
+            { name: qsTr("Bring in games from other launchers"), icon: "library", run: () => importSheet.start() },
+            { name: qsTr("Proton versions"), icon: "wrench", run: () => protonsSheet.start() }
         ].concat(proWindow.item ? proWindow.item.actions : [], [
             { name: qsTr("Look for games now"), icon: "refresh", run: () => App.rescan() },
             { name: qsTr("Connect a store"), icon: "store", run: () => connectSheet.start() },

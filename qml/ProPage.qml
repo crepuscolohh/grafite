@@ -35,7 +35,7 @@ Flickable {
             width: parent.width; spacing: 8
             Txt { text: "Grafite Pro"; size: 34; font.weight: Font.Bold }
             ProPart { part: "LicenceStatus"; host: root; width: parent.width }
-            Txt { visible: !Pro.included; width: parent.width; wrapMode: Text.Wrap; size: 16; text: qsTr("Twelve extras for people who play often. Everything else in Grafite stays free.") }
+            Txt { visible: !Pro.included; width: parent.width; wrapMode: Text.Wrap; size: 16; text: qsTr("Fourteen extras for people who play often. Everything else in Grafite stays free.") }
             Txt { visible: !Pro.included; width: parent.width; wrapMode: Text.Wrap; soft: true; text: qsTr("This copy was built from the public source code, which does not contain Grafite Pro. The ready-made package does. Your library stays the same if you change from one to the other.") }
         }
         ProPart { part: "LicenceEntry"; host: root; width: Math.min(parent.width, 640) }
@@ -56,6 +56,14 @@ Flickable {
             Feature {
                 iconName: "stats"; name: qsTr("Statistics and your year")
                 about: qsTr("When you play, how much and what, with a picture of the year to keep or share.")
+            }
+            Feature {
+                iconName: "target"; name: qsTr("Goals")
+                about: qsTr("Finish twelve games this year, or play no more than ten hours a week. Grafite keeps count and tells you when you get there.")
+            }
+            Feature {
+                iconName: "bookmark"; name: qsTr("Wishlist")
+                about: qsTr("The games you would like, with their price on Steam and the lowest one seen. When one goes on sale, you know.")
             }
             Feature {
                 iconName: "image"; name: qsTr("Album")

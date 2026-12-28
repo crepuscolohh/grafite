@@ -16,7 +16,8 @@ namespace {
 
 // Solo le preferenze che hanno senso altrove.
 const QStringList kSettings{u"theme"_s, u"language"_s, u"minimize"_s, u"onlineArt"_s, u"useSteam"_s, u"useMenu"_s, u"order"_s, u"view"_s, u"coverWidth"_s,
-                            u"autoUpdate"_s, u"tint"_s, u"diaryAsk"_s, u"focus"_s, u"focusPower"_s, u"breakEvery"_s, u"arrivals"_s};
+                            u"autoUpdate"_s, u"tint"_s, u"diaryAsk"_s, u"focus"_s, u"focusPower"_s, u"breakEvery"_s, u"arrivals"_s,
+                            u"onlineInfo"_s, u"freeAlerts"_s, u"mergeTwins"_s, u"nightTheme"_s, u"nightFrom"_s, u"nightTo"_s, u"wishes"_s, u"goals"_s};
 
 // Le cartelle del vecchio computer diventano quelle del nuovo: "~" è la Home, "@" i dati di Grafite.
 QString unpack(const QString &path, const Places &p) {
@@ -152,6 +153,10 @@ Merged merge(Database &db, const QJsonObject &library, const Places &p, const Cl
             g.favorite = o["favorite"_L1].toBool();
             g.hidden = o["hidden"_L1].toBool();
             g.notes = text("notes"_L1);
+            g.status = Status(qBound(0, o["status"_L1].toInt(), int(Status::Dropped)));
+            g.statusAt = o["statusAt"_L1].toInteger();
+            g.rating = qBound(0, o["rating"_L1].toInt(), 5);
+            g.info = o["info"_L1].toObject();
             g.addedAt = o["addedAt"_L1].toInteger();
             g.lastPlayed = o["lastPlayed"_L1].toInteger();
             g.playSeconds = o["playSeconds"_L1].toInteger();
@@ -184,6 +189,12 @@ Merged merge(Database &db, const QJsonObject &library, const Places &p, const Cl
                 mine.artEdited = g.artEdited;
             }
             mine.favorite = mine.favorite || g.favorite;
+            if (g.statusAt > mine.statusAt) { // l'ultima parola è la più recente
+                mine.status = g.status;
+                mine.statusAt = g.statusAt;
+            }
+            if (!mine.rating) mine.rating = g.rating;
+            if (mine.info.isEmpty()) mine.info = g.info;
             if (!g.notes.isEmpty() && !mine.notes.contains(g.notes))
                 mine.notes += (mine.notes.isEmpty() ? QString() : u"\n\n"_s) + g.notes;
             if (g.addedAt && g.addedAt < mine.addedAt) mine.addedAt = g.addedAt;

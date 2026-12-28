@@ -5,6 +5,7 @@
 #include <QAbstractListModel>
 #include <QCollator>
 #include <QHash>
+#include <QVariantMap>
 #include <QSet>
 #include <QSortFilterProxyModel>
 #include <functional>
@@ -16,7 +17,7 @@ class GameModel : public QAbstractListModel {
 public:
     enum Role {
         IdRole = Qt::UserRole + 1, TitleRole, SourceRole, KindRole, AvailabilityRole, CoverRole, IconRole, FavoriteRole,
-        HiddenRole, PlaySecondsRole, LastPlayedRole, AddedAtRole, SizeRole, RunningRole, UpdatableRole
+        HiddenRole, PlaySecondsRole, LastPlayedRole, AddedAtRole, SizeRole, RunningRole, UpdatableRole, StatusRole, RatingRole
     };
     using QAbstractListModel::QAbstractListModel;
 
@@ -37,6 +38,10 @@ public:
     const QList<Game> &games() const { return m_games; }
     const Game *find(const QString &id) const;
     bool isMember(const Game &game, qint64 collection) const;
+    // Lo stesso gioco posseduto in più negozi.
+    QStringList twins(const QString &id) const; // gli altri, senza quelli nascosti
+    bool isSpare(const QString &id) const { return m_spares.contains(id); } // ce n'è una copia che viene prima
+    void findTwins();
 
 private:
     int rowOf(const QString &id) const;
@@ -44,7 +49,8 @@ private:
     QHash<QString, QList<qint64>> m_memberships;
     QHash<qint64, QJsonObject> m_rules;
     Judge m_judge = [](const Game &, const QJsonObject &) { return false; };
-    QSet<QString> m_running;
+    QSet<QString> m_running, m_spares;
+    QHash<QString, QStringList> m_twins; // titolo senza spazi → i suoi id
 };
 
 class GameFilter : public QSortFilterProxyModel {
@@ -54,6 +60,8 @@ class GameFilter : public QSortFilterProxyModel {
     Q_PROPERTY(QString search READ search WRITE setSearch NOTIFY searchChanged)
     Q_PROPERTY(QString order READ order WRITE setOrder NOTIFY orderChanged)
     Q_PROPERTY(int count READ count NOTIFY countChanged)
+    // Condizioni che si sommano alla sezione: status, rating (almeno), kind, source, genre, installed, unplayed.
+    Q_PROPERTY(QVariantMap facets READ facets WRITE setFacets NOTIFY facetsChanged)
 public:
     explicit GameFilter(GameModel *model, QObject *parent = nullptr);
 
@@ -64,6 +72,11 @@ public:
     void setSection(const QString &section);
     void setSearch(const QString &search);
     void setOrder(const QString &order);
+    QVariantMap facets() const { return m_facets; }
+    void setFacets(const QVariantMap &facets);
+    void setOnce(bool once); // un gioco posseduto più volte si vede una volta sola
+    bool once() const { return m_once; }
+    static bool fits(const Game &game, const QVariantMap &facets);
     void refilter() { invalidateFilter(); emit countChanged(); }
     static bool matches(const Game &game, const GameModel &model, const QString &section);
 
@@ -75,6 +88,7 @@ signals:
     void searchChanged();
     void orderChanged();
     void countChanged();
+    void facetsChanged();
 
 protected:
     bool filterAcceptsRow(int row, const QModelIndex &parent) const override;
@@ -85,6 +99,8 @@ private:
     QCollator m_collator;
     QString m_section = QStringLiteral("all"), m_search, m_order = QStringLiteral("title");
     QStringList m_words;
+    QVariantMap m_facets;
+    bool m_once = false;
 };
 
 } // namespace grafite

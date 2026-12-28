@@ -8,6 +8,8 @@ Flickable {
     signal connectStore(int source)
     signal disconnectStore(var store)
     signal openPro()
+    signal importRequested()
+    signal protonsRequested()
     contentHeight: column.height + 64
     clip: true
     boundsBehavior: Flickable.StopAtBounds
@@ -40,7 +42,7 @@ Flickable {
             Txt {
                 width: parent.width; wrapMode: Text.Wrap; soft: true
                 text: !Pro.included ? qsTr("Extras for people who play often. They are not part of this copy, which was built from the public source code.")
-                    : Pro.active ? qsTr("Active on this computer. Its extras are set on its page.") : qsTr("Twelve extras for people who play often: save backups, controller mode, phone remote, statistics and more.")
+                    : Pro.active ? qsTr("Active on this computer. Its extras are set on its page.") : qsTr("Fourteen extras for people who play often: save backups, controller mode, phone remote, statistics and more.")
             }
             Btn { text: Pro.active ? qsTr("Manage Pro") : qsTr("See Grafite Pro"); onClicked: root.openPro() }
         }
@@ -58,17 +60,39 @@ Flickable {
                 Btn { text: qsTr("Export…"); onClicked: Theme.exportTheme(Theme.currentId) }
                 Btn { visible: !Theme.builtin; text: qsTr("Delete this theme"); flat: true; danger: true; onClicked: root.deleteTheme() }
             }
+            Setting {
+                label: qsTr("At night"); hint: qsTr("Another theme for the evening. While it is on, choosing a theme above changes this one.")
+                Flow {
+                    width: parent.width; spacing: 10
+                    component Hour: Choice { width: 104; options: Array.from({ length: 48 }, (_, i) => { const t = String(Math.floor(i / 2)).padStart(2, "0") + (i % 2 ? ":30" : ":00"); return { id: t, name: t } }) }
+                    component Word: Txt { height: Math.round(36 * Theme.fontScale) }
+                    Choice { width: 220; value: App.settings.nightTheme; options: [{ id: "", name: qsTr("Same as by day") }].concat(Theme.themes); onPicked: id => App.setSetting("nightTheme", id) }
+                    Word { visible: !!App.settings.nightTheme; text: qsTr("From") }
+                    Hour { visible: !!App.settings.nightTheme; value: App.settings.nightFrom; onPicked: id => App.setSetting("nightFrom", id) }
+                    Word { visible: !!App.settings.nightTheme; text: qsTr("to") }
+                    Hour { visible: !!App.settings.nightTheme; value: App.settings.nightTo; onPicked: id => App.setSetting("nightTo", id) }
+                }
+            }
         }
 
         Group {
             title: qsTr("General")
             Setting { label: qsTr("Language"); Choice { value: App.settings.language; options: App.languages.map(l => ({ id: l.code, name: l.name })); onPicked: id => App.setSetting("language", id) } }
             Toggle { width: parent.width; text: qsTr("Minimize when a game starts"); on: App.settings.minimize; onSwitched: on => App.setSetting("minimize", on) }
+            Toggle { width: parent.width; enabled: Tray.available; text: qsTr("Stay in the system tray"); hint: Tray.available ? qsTr("Closing the window leaves an icon with your recent games, and downloads go on.") : qsTr("Your desktop does not show tray icons."); on: App.settings.tray && Tray.available; onSwitched: on => App.setSetting("tray", on) }
+            Toggle { width: parent.width; text: qsTr("Show a game you own in several stores only once"); hint: qsTr("The installed copy comes first. The page of a store still shows all of its games."); on: App.settings.mergeTwins; onSwitched: on => App.setSetting("mergeTwins", on) }
             Setting {
                 label: qsTr("Remind me to take a break"); hint: qsTr("With a notification, while you play.")
                 Choice { width: 260; value: App.settings.breakEvery; options: [{ id: 0, name: qsTr("Never") }, { id: 30, name: qsTr("Every 30 minutes") }, { id: 60, name: qsTr("Every hour") }, { id: 90, name: qsTr("Every hour and a half") }, { id: 120, name: qsTr("Every two hours") }]; onPicked: id => App.setSetting("breakEvery", id) }
             }
             Toggle { width: parent.width; text: qsTr("Download missing covers"); hint: qsTr("Sends the names of games without a cover to the public Steam catalogue."); on: App.settings.onlineArt; onSwitched: on => App.setSetting("onlineArt", on) }
+            Toggle { width: parent.width; text: qsTr("Download information and news"); hint: qsTr("When you open a game, sends its name to the public Steam catalogue and its Steam number to ProtonDB."); on: App.settings.onlineInfo; onSwitched: on => App.setSetting("onlineInfo", on) }
+            Column {
+                visible: Discover.unknown > 0 || Discover.lookingLeft > 0
+                width: parent.width; spacing: 8
+                Btn { text: Discover.lookingLeft ? qsTr("Stop") : qsTr("Download it now for all your games"); onClicked: Discover.lookingLeft ? Discover.stopLooking() : Discover.lookForAll() }
+                Txt { width: parent.width; wrapMode: Text.Wrap; soft: true; size: 13; text: Discover.lookingLeft ? qsTr("%n game(s) to go. Slowly, because the catalogue accepts few requests at a time.", "", Discover.lookingLeft) : qsTr("It is missing for %n game(s). With it you can filter the library by genre.", "", Discover.unknown) }
+            }
         }
 
         Group {
@@ -79,6 +103,7 @@ Flickable {
             Flow {
                 width: parent.width; spacing: 8
                 Btn { text: App.scanning ? qsTr("Looking…") : qsTr("Look for games now"); iconName: "refresh"; enabled: !App.scanning; onClicked: App.rescan() }
+                Btn { text: qsTr("From another launcher…"); onClicked: root.importRequested() }
                 Btn { text: qsTr("Bring back removed games"); flat: true; enabled: !App.scanning; onClicked: App.restoreRemoved() }
             }
         }
@@ -132,6 +157,7 @@ Flickable {
                 label: qsTr("Run with"); hint: qsTr("Used by every game that does not choose its own.")
                 Choice { width: 360; value: App.settings.defaultRunner; options: [{ id: "", name: App.runners.length ? qsTr("Automatic (%1)").arg(App.runners[0].name) : qsTr("Neither Proton nor Wine found") }].concat(App.runners); onPicked: id => App.setSetting("defaultRunner", id) }
             }
+            Btn { text: qsTr("Proton versions…"); iconName: "download"; onClicked: root.protonsRequested() }
             Setting {
                 label: qsTr("Folder for Windows files")
                 Row {
@@ -170,6 +196,14 @@ Flickable {
             title: "Grafite " + App.version
             Txt { width: parent.width; wrapMode: Text.Wrap; soft: true; text: qsTr("Your library, themes and covers are in %1").arg(App.dataDir) }
             Btn { text: qsTr("Open the folder"); onClicked: App.openPath(App.dataDir) }
+            Column {
+                visible: !!Discover.release.version
+                width: parent.width; spacing: 8
+                Txt { width: parent.width; wrapMode: Text.Wrap; font.weight: Font.Medium; text: qsTr("Grafite %1 is out").arg(Discover.release.version || "") }
+                Btn { primary: true; text: qsTr("See what is new"); onClicked: Discover.openPage(Discover.release.page) }
+            }
+            Toggle { width: parent.width; text: qsTr("Tell me about new versions of Grafite"); hint: qsTr("Asks GitHub once a day, while Grafite is open. Nothing is installed by itself."); on: App.settings.checkVersion; onSwitched: on => App.setSetting("checkVersion", on) }
+            Btn { visible: !Discover.release.version; enabled: !Discover.checking; text: Discover.checking ? qsTr("Checking…") : qsTr("Check now"); onClicked: Discover.checkVersion() }
         }
     }
 }

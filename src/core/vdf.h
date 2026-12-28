@@ -23,5 +23,8 @@ struct VdfNode {
 // Restituisce la radice (i figli sono le chiavi di primo livello), o niente se il testo è malformato.
 std::optional<VdfNode> parseVdf(const QByteArray &data);
 std::optional<VdfNode> parseVdfFile(const QString &path);
+// Lo stesso albero nel formato binario; i numeri diventano testo.
+std::optional<VdfNode> parseBinaryVdf(const QByteArray &data);
+std::optional<VdfNode> parseBinaryVdfFile(const QString &path);
 
 } // namespace grafite

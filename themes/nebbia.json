@@ -1,0 +1,21 @@
+{
+  "name": "Fog",
+  "author": "Grafite",
+  "colors": {
+    "background": "#e6e9ec",
+    "sidebar": "#dce0e4",
+    "surface": "#f5f7f8",
+    "raised": "#cfd5db",
+    "border": "#b4bcc4",
+    "text": "#1b2126",
+    "muted": "#4d5962",
+    "accent": "#2f5068",
+    "accentText": "#ffffff",
+    "danger": "#9c3128"
+  },
+  "radius": 8,
+  "font": "",
+  "fontScale": 1.0,
+  "background": "",
+  "backgroundOpacity": 0.15
+}

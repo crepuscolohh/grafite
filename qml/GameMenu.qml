@@ -20,6 +20,15 @@ Dropdown {
     Entry { text: menu.game.running ? qsTr("Stop") : menu.game.availability === 2 ? qsTr("Install") : qsTr("Play"); iconName: menu.game.running ? "stop" : "play"; enabled: menu.game.availability !== 1 && !menu.busy; onTriggered: menu.game.running ? App.stop(menu.game.id) : App.play(menu.game.id) }
     Entry { text: menu.game.favorite ? qsTr("Remove from favorites") : qsTr("Add to favorites"); iconName: menu.game.favorite ? "heart-full" : "heart"; onTriggered: App.update(menu.game.id, "favorite", !menu.game.favorite) }
     Dropdown {
+        id: statuses
+        title: qsTr("Status")
+        Entry { text: qsTr("To play"); marked: menu.game.status === 1; onTriggered: App.update(menu.game.id, "status", 1) }
+        Entry { text: qsTr("Playing"); marked: menu.game.status === 2; onTriggered: App.update(menu.game.id, "status", 2) }
+        Entry { text: qsTr("Finished"); marked: menu.game.status === 3; onTriggered: App.update(menu.game.id, "status", 3) }
+        Entry { text: qsTr("Given up"); marked: menu.game.status === 4; onTriggered: App.update(menu.game.id, "status", 4) }
+        Entry { text: qsTr("No status"); marked: !menu.game.status; onTriggered: App.update(menu.game.id, "status", 0) }
+    }
+    Dropdown {
         id: collections
         title: qsTr("Collections")
         Instantiator {

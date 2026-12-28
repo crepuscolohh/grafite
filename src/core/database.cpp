@@ -15,7 +15,7 @@ const char *const kColumns =
     "id, source, source_id, kind, title, title_edited, program, arguments, working_dir, install_dir, size_bytes, "
     "availability, runner, prefix, environment, launch_options, gamemode, mangohud, gamescope, gamescope_args, "
     "terminal, cover, hero, icon, art_edited, favorite, hidden, notes, added_at, last_played, play_seconds, "
-    "version, latest, store";
+    "version, latest, store, gpu, fps_limit, before_run, after_run, status, status_at, rating, info";
 
 Game readGame(const QSqlQuery &q) {
     Game g;
@@ -56,6 +56,14 @@ Game readGame(const QSqlQuery &q) {
     g.version = s();
     g.latest = s();
     g.store = QJsonDocument::fromJson(s().toUtf8()).object();
+    g.gpu = s();
+    g.fpsLimit = int(n());
+    g.beforeRun = s();
+    g.afterRun = s();
+    g.status = static_cast<Status>(qBound(0, int(n()), int(Status::Dropped)));
+    g.statusAt = n();
+    g.rating = int(n());
+    g.info = QJsonDocument::fromJson(s().toUtf8()).object();
     return g;
 }
 
@@ -67,7 +75,7 @@ QString text(const QJsonObject &o) { return o.isEmpty() ? QStringLiteral("") : Q
 
 // Nessuno l'ha mai giocato né modificato: toglierlo non fa perdere niente.
 bool untouched(const Game &g, const QHash<QString, QList<qint64>> &inCollection) {
-    return !g.playSeconds && !g.favorite && !g.hidden && !g.titleEdited && !g.artEdited && g.notes.isEmpty() && !inCollection.contains(g.id);
+    return !g.playSeconds && !g.favorite && !g.hidden && !g.titleEdited && !g.artEdited && g.notes.isEmpty() && g.status == Status::None && !g.rating && !inCollection.contains(g.id);
 }
 
 } // namespace
@@ -111,7 +119,7 @@ bool Database::migrate() {
     q.finish();
     if (version < 0)
         return false;
-    if (version > 3) {
+    if (version > 4) {
         m_error = QStringLiteral("The library was created by a newer version of Grafite.");
         return false;
     }
@@ -148,6 +156,16 @@ bool Database::migrate() {
         "CREATE TABLE shots (path TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id) ON DELETE CASCADE, "
         "taken_at INTEGER NOT NULL)",
         "PRAGMA user_version = 3",
+    }, {
+        "ALTER TABLE games ADD COLUMN gpu TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE games ADD COLUMN fps_limit INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE games ADD COLUMN before_run TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE games ADD COLUMN after_run TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE games ADD COLUMN status INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE games ADD COLUMN status_at INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE games ADD COLUMN rating INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE games ADD COLUMN info TEXT NOT NULL DEFAULT ''",
+        "PRAGMA user_version = 4",
     }};
     for (qsizetype i = version; i < steps.size(); ++i) {
         m_db.transaction();
@@ -194,7 +212,7 @@ bool Database::save(const Game &g) {
                 str(g.prefix), str(g.environment), str(g.launchOptions), g.gamemode, g.mangohud, g.gamescope,
                 str(g.gamescopeArgs), g.terminal, str(g.cover), str(g.hero), str(g.icon), g.artEdited, g.favorite,
                 g.hidden, str(g.notes), g.addedAt, g.lastPlayed, g.playSeconds, str(g.version), str(g.latest),
-                text(g.store)});
+                text(g.store), str(g.gpu), g.fpsLimit, str(g.beforeRun), str(g.afterRun), int(g.status), g.statusAt, g.rating, text(g.info)});
 }
 
 bool Database::remove(const QString &id, bool remember) {

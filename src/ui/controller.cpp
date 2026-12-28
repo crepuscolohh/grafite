@@ -65,6 +65,7 @@ Controller::Controller(const QString &dataDir, const QString &home, QObject *par
     m_menuDirs = applicationDirs();
     m_language = languageCode();
     m_filter.setOrder(m_db.setting(QStringLiteral("order"), QStringLiteral("title")));
+    m_filter.setOnce(on(m_db.setting(QStringLiteral("mergeTwins"))));
 
     connect(&m_launcher, &Launcher::changed, this, [this] {
         QSet<QString> running;
@@ -122,7 +123,7 @@ void Controller::setPro(ProModule &pro) {
 
 // ---------------------------------------------------------------- scansioni
 
-Controller::Scan Controller::scan(const QString &home, const QStringList &menuDirs, const QString &language, const QHash<QString, QString> &manual, const QString &storesDir) {
+Controller::Scan Controller::scan(const QString &home, const QStringList &menuDirs, const QString &language, const QHash<QString, QString> &manual, const QString &storesDir, const QString &runnersDir) {
     Scan s;
     s.steam = findSteamInstalls(home);
     QStringList roots;
@@ -143,8 +144,9 @@ Controller::Scan Controller::scan(const QString &home, const QStringList &menuDi
     }
     s.libraryPaths.removeDuplicates();
     s.menuGames = scanMenu(menuDirs, language);
-    s.runners = findRunners(home, roots, s.libraryPaths);
+    s.runners = findRunners(home, roots, s.libraryPaths, runnersDir);
     s.emulators = knownEmulators();
+    s.gpus = findGpus();
     s.tools = findTools();
     for (auto it = manual.cbegin(); it != manual.cend(); ++it)
         s.manualPresent.insert(it.key(), QFileInfo::exists(it.value()));
@@ -165,9 +167,9 @@ void Controller::startScan(std::function<void(const Scan &)> done) {
         if (g.source == Source::Manual)
             manual.insert(g.id, g.program);
     // I dischi esterni possono metterci secondi a svegliarsi: mai nel thread dell'interfaccia.
-    QThreadPool::globalInstance()->start([this, alive = m_alive, home = m_home, menuDirs = m_menuDirs, language = languageCode(), manual, stores = m_stores.storesDir(),
+    QThreadPool::globalInstance()->start([this, alive = m_alive, home = m_home, menuDirs = m_menuDirs, language = languageCode(), manual, stores = m_stores.storesDir(), runners = runnersDir(),
                                           done = std::move(done)] {
-        const Scan result = scan(home, menuDirs, language, manual, stores);
+        const Scan result = scan(home, menuDirs, language, manual, stores, runners);
         QMetaObject::invokeMethod(qApp, [this, alive, result, done] {
             if (!*alive)
                 return;
@@ -186,6 +188,7 @@ void Controller::applySystem(const Scan &s) {
     c.steam = s.steam;
     c.runners = s.runners;
     c.emulators = s.emulators;
+    c.gpus = s.gpus;
     c.tools = s.tools;
     watch(s);
     emit systemChanged();
@@ -328,8 +331,9 @@ QVariantMap Controller::counts() const {
                          QStringLiteral("source:4"), QStringLiteral("source:5")};
     for (const auto &section : sections) {
         int n = 0;
+        const bool once = m_filter.once() && !section.startsWith(u"source:") && section != u"hidden";
         for (const auto &g : m_model.games())
-            n += GameFilter::matches(g, m_model, section);
+            n += GameFilter::matches(g, m_model, section) && !(once && m_model.isSpare(g.id));
         out.insert(section, n);
     }
     return out;
@@ -379,6 +383,10 @@ QVariantMap Controller::current() {
     QVariantList memberOf;
     for (const qint64 c : m_db.collectionsOf(g->id))
         memberOf << c;
+    QVariantList twins;
+    for (const auto &id : m_model.twins(g->id))
+        if (const Game *t = m_model.find(id))
+            twins << QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("source"), int(t->source)}, {QStringLiteral("ready"), t->availability == Availability::Installed}};
     const auto &context = m_launcher.context();
     const Runner *runner = runnerFor(*g, context);
     const bool store = isStore(g->source);
@@ -406,6 +414,13 @@ QVariantMap Controller::current() {
             {QStringLiteral("gamescope"), g->gamescope},
             {QStringLiteral("gamescopeArgs"), g->gamescopeArgs},
             {QStringLiteral("terminal"), g->terminal},
+            {QStringLiteral("gpu"), g->gpu},
+            {QStringLiteral("fpsLimit"), g->fpsLimit},
+            {QStringLiteral("beforeRun"), g->beforeRun},
+            {QStringLiteral("afterRun"), g->afterRun},
+            {QStringLiteral("status"), int(g->status)},
+            {QStringLiteral("rating"), g->rating},
+            {QStringLiteral("twins"), twins},
             {QStringLiteral("cover"), g->cover},
             {QStringLiteral("hero"), g->hero},
             {QStringLiteral("icon"), g->icon},
@@ -446,6 +461,13 @@ QVariantList Controller::emulators() const {
     for (const auto &e : m_launcher.context().emulators)
         out << QVariantMap{{QStringLiteral("id"), e.id}, {QStringLiteral("name"), e.name},
                            {QStringLiteral("installed"), !e.command.isEmpty()}};
+    return out;
+}
+
+QVariantList Controller::gpus() const {
+    QVariantList out;
+    for (const auto &g : m_launcher.context().gpus)
+        out << QVariantMap{{QStringLiteral("id"), g.id}, {QStringLiteral("name"), g.name}};
     return out;
 }
 
@@ -490,6 +512,14 @@ QVariantMap Controller::settings() {
                     {QStringLiteral("autoUpdate"), on(get("autoUpdate"))},
                     {QStringLiteral("arrivals"), on(get("arrivals", "1"))},
                     {QStringLiteral("breakEvery"), get("breakEvery", "0").toInt()},
+                    {QStringLiteral("onlineInfo"), on(get("onlineInfo"))},
+                    {QStringLiteral("freeAlerts"), on(get("freeAlerts"))},
+                    {QStringLiteral("checkVersion"), on(get("checkVersion"))},
+                    {QStringLiteral("mergeTwins"), on(get("mergeTwins"))},
+                    {QStringLiteral("tray"), on(get("tray"))},
+                    {QStringLiteral("nightTheme"), get("nightTheme")},
+                    {QStringLiteral("nightFrom"), get("nightFrom", "20:00")},
+                    {QStringLiteral("nightTo"), get("nightTo", "07:00")},
                     {QStringLiteral("view"), get("view", "grid")},
                     {QStringLiteral("coverWidth"), get("coverWidth", "168").toInt()}};
     m_pro->addSettings(out);
@@ -503,6 +533,10 @@ void Controller::setSetting(const QString &key, const QVariant &value) {
         m_launcher.context().defaultRunnerId = text;
     else if (key == u"prefixRoot" && !text.isEmpty())
         m_launcher.context().prefixRoot = text;
+    else if (key == u"mergeTwins") {
+        m_filter.setOnce(on(text));
+        emit libraryChanged();
+    }
     else if (key == u"language") {
         m_language = languageCode();
         emit languageChanged(m_language);
@@ -658,35 +692,96 @@ void Controller::onFinished(const QString &id, qint64 seconds, bool transient) {
 
 void Controller::update(const QString &id, const QString &field, const QVariant &value) {
     auto g = m_db.game(id);
-    if (!g)
+    if (!g || !change(*g, field, value))
         return;
-    const QString text = value.toString();
-    if (field == u"title") {
-        if (text.trimmed().isEmpty() || text.trimmed() == g->title)
-            return;
-        g->title = text.trimmed();
-        g->titleEdited = true;
-    } else if (field == u"favorite") g->favorite = value.toBool();
-    else if (field == u"hidden") g->hidden = value.toBool();
-    else if (field == u"notes") g->notes = text;
-    else if (field == u"program") {
-        g->program = text;
-        g->availability = QFileInfo::exists(text) ? Availability::Installed : Availability::Unavailable;
-    }
-    else if (field == u"arguments") g->arguments = text;
-    else if (field == u"workingDir") g->workingDir = text;
-    else if (field == u"runner") g->runner = text;
-    else if (field == u"prefix") g->prefix = text;
-    else if (field == u"environment") g->environment = text;
-    else if (field == u"launchOptions") g->launchOptions = text;
-    else if (field == u"gamemode") g->gamemode = value.toBool();
-    else if (field == u"mangohud") g->mangohud = value.toBool();
-    else if (field == u"gamescope") g->gamescope = value.toBool();
-    else if (field == u"gamescopeArgs") g->gamescopeArgs = text;
-    else if (field == u"terminal") g->terminal = value.toBool();
-    else return;
     m_db.save(*g);
     changedGame(id);
+    if (field == u"title" || field == u"hidden")
+        m_model.findTwins();
+    if (!m_filter.facets().isEmpty()) // con un filtro attivo può non farne più parte
+        m_filter.refilter();
+}
+
+bool Controller::change(Game &g, const QString &field, const QVariant &value) {
+    const QString text = value.toString();
+    if (field == u"title") {
+        if (text.trimmed().isEmpty() || text.trimmed() == g.title)
+            return false;
+        g.title = text.trimmed();
+        g.titleEdited = true;
+    } else if (field == u"favorite") g.favorite = value.toBool();
+    else if (field == u"hidden") g.hidden = value.toBool();
+    else if (field == u"notes") g.notes = text;
+    else if (field == u"status") {
+        const auto now = static_cast<Status>(qBound(0, value.toInt(), int(Status::Dropped)));
+        if (now == g.status)
+            return false;
+        g.status = now;
+        g.statusAt = QDateTime::currentSecsSinceEpoch();
+    }
+    else if (field == u"rating") g.rating = qBound(0, value.toInt(), 5);
+    else if (field == u"program") {
+        g.program = text;
+        g.availability = QFileInfo::exists(text) ? Availability::Installed : Availability::Unavailable;
+    }
+    else if (field == u"arguments") g.arguments = text;
+    else if (field == u"workingDir") g.workingDir = text;
+    else if (field == u"runner") g.runner = text;
+    else if (field == u"prefix") g.prefix = text;
+    else if (field == u"environment") g.environment = text;
+    else if (field == u"launchOptions") g.launchOptions = text;
+    else if (field == u"gamemode") g.gamemode = value.toBool();
+    else if (field == u"mangohud") g.mangohud = value.toBool();
+    else if (field == u"gamescope") g.gamescope = value.toBool();
+    else if (field == u"gamescopeArgs") g.gamescopeArgs = text;
+    else if (field == u"terminal") g.terminal = value.toBool();
+    else if (field == u"gpu") g.gpu = text;
+    else if (field == u"fpsLimit") g.fpsLimit = qBound(0, value.toInt(), 1000);
+    else if (field == u"beforeRun") g.beforeRun = text;
+    else if (field == u"afterRun") g.afterRun = text;
+    else return false;
+    return true;
+}
+
+void Controller::updateMany(const QStringList &ids, const QString &field, const QVariant &value) {
+    static const QStringList common{QStringLiteral("favorite"), QStringLiteral("hidden"), QStringLiteral("status"), QStringLiteral("rating")};
+    if (!common.contains(field))
+        return;
+    m_db.atomically([&] {
+        for (const auto &id : ids)
+            if (auto g = m_db.game(id); g && change(*g, field, value))
+                m_db.save(*g);
+    });
+    reload();
+}
+
+void Controller::collectMany(const QStringList &ids, qint64 collection, bool member) {
+    m_db.atomically([&] {
+        for (const auto &id : ids)
+            m_db.setInCollection(id, collection, member);
+    });
+    reload();
+}
+
+void Controller::removeMany(const QStringList &ids) {
+    int removed = 0;
+    m_db.atomically([&] {
+        for (const auto &id : ids)
+            if (const auto g = m_db.game(id); g && !m_launcher.isActive(id) && !m_stores.isBusy(id)) {
+                forget(*g);
+                ++removed;
+            }
+    });
+    if (ids.contains(m_currentId))
+        setCurrentId({});
+    reload();
+    emit message(tr("%n game(s) removed from the library.", nullptr, removed));
+}
+
+void Controller::forget(const Game &g) {
+    m_db.remove(g.id, g.source != Source::Manual);
+    QFile::remove(QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation) + QStringLiteral("/grafite-") +
+                  g.id.section(u':', 1) + QStringLiteral(".desktop"));
 }
 
 void Controller::remove(const QString &id, bool withPrefix) {
@@ -695,10 +790,9 @@ void Controller::remove(const QString &id, bool withPrefix) {
         return;
     if (withPrefix)
         trashPrefix(*g);
-    m_db.remove(id, g->source != Source::Manual);
-    QFile::remove(QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation) + QStringLiteral("/grafite-") +
-                  id.section(u':', 1) + QStringLiteral(".desktop"));
+    forget(*g);
     m_model.remove(id);
+    m_model.findTwins();
     if (m_currentId == id)
         setCurrentId({});
     m_stores.refreshUpdates();

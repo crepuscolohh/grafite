@@ -1,0 +1,21 @@
+{
+  "name": "Plum",
+  "author": "Grafite",
+  "colors": {
+    "background": "#1a171c",
+    "sidebar": "#201c23",
+    "surface": "#2a252e",
+    "raised": "#38313d",
+    "border": "#483f4e",
+    "text": "#ebe6ee",
+    "muted": "#aea4b4",
+    "accent": "#c9aeda",
+    "accentText": "#1b141f",
+    "danger": "#ec8f8a"
+  },
+  "radius": 8,
+  "font": "",
+  "fontScale": 1.0,
+  "background": "",
+  "backgroundOpacity": 0.15
+}

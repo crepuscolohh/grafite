@@ -1,4 +1,5 @@
 #include "core/artwork.h"
+#include "core/fetcher.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -28,7 +29,12 @@ void Artwork::next() {
         return;
     ++m_running;
     auto [url, done] = m_waiting.dequeue();
-    QNetworkRequest request(url);
+    QUrl real = url;
+    if (!m_server.isEmpty()) {
+        real = QUrl(m_server + u'/' + url.host() + url.path());
+        real.setQuery(url.query());
+    }
+    QNetworkRequest request(real);
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Grafite/" GRAFITE_VERSION));
     auto *reply = m_net.get(request);
     connect(reply, &QNetworkReply::finished, this, [this, reply, done = std::move(done)] {
@@ -36,7 +42,7 @@ void Artwork::next() {
         const bool ok = reply->error() == QNetworkReply::NoError;
         --m_running;
         next();
-        done(ok ? reply->readAll() : QByteArray(), ok ? QString() : reply->errorString());
+        done(ok ? reply->readAll() : QByteArray(), ok ? QString() : networkReason(reply));
     });
 }
 

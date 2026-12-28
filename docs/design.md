@@ -24,6 +24,12 @@ Debian-based distribution, not for one specific PC.
 ## Goals (0.4.1)
 - Six languages: English (default), Italian, Spanish, French, German, Brazilian Portuguese.
 
+## Goals (0.5.0)
+- Coming from another launcher: Lutris, Heroic, Bottles, shortcuts added to Steam by hand.
+- Windows games without a terminal: Proton versions, components in one click, what ProtonDB says.
+- Knowing more: description, news, Steam achievements, the free games of the week, disk space.
+- Keeping things tidy: status, rating, combined filters, multiple selection, a game owned in several stores shown once.
+
 ## Grafite Pro
 The paid features are a project of their own, not published here. What was free stays free.
 - `src/core/pro.h` is the only thing Grafite knows about it. Without Pro, `src/nopro.cpp` takes its place.
@@ -31,14 +37,14 @@ The paid features are a project of their own, not published here. What was free 
 - Data made with Pro (diary, launch profiles, rules of the collections) is kept by a copy without Pro too.
 
 ## Outside these stages
-Achievements, Discord, mods, automatic payments.
+Discord, mods, automatic payments, moving a game to another drive.
 Friends, chat, the Workshop and Steam purchases stay in Steam.
 
 ## To avoid
 - Paths, names or hardware of the developer's PC inside the code.
-- Changing Steam's files: they are only read.
+- Changing the files of Steam or of the other launchers: they are only read.
 - Losing data: an unplugged drive or a new scan does not erase play time, favorites or changes.
-- Hidden network traffic: online covers are looked up only on request, or if the user turns the option on.
+- Hidden network traffic: covers, information, free games and new versions are looked up only on request, by opening their page, or if the user turns the option on.
 - Accepting licences, downloading programs or deleting folders without an explicit yes.
 - Showing a game as installed when it is not: a download counts only once its result has been checked.
 
@@ -73,6 +79,11 @@ For the stores:
 - **Signing out of a store** removes the games that were never touched; installed, played, favorite and collected ones stay.
 - **Opening the library of another computer adds and does not replace.** Store sign-ins never travel with it.
 - **The diagnosis suggests and the user decides**: no fix starts by itself.
+- **A game is recognised in the catalog only if the name is identical.** No information is better than another game's.
+- **GE-Proton has no fixed hash**, because it comes out often: the one published next to the file is used, and without a hash nothing is downloaded.
+- **Leftover Windows folders go to the trash**, never deleted, and right before that it is checked again that no game uses them.
+- **An address that came from the network** is opened only if it is a web page, never a file or a program.
+- **Grafite says that a new version is out, but does not update itself.**
 - **Grafite starts in English** and the language is chosen on the first screen. People who used it before 0.4.1 without choosing one keep the system language.
 - **The source texts are in English** and work as keys: if a translation is missing you read English, never a code.
 - **One test per language opens the whole interface** at 900 and 1280 points wide and fails if a text is cut off, overlapping or outside the window.
@@ -84,6 +95,8 @@ Each one has a test.
 3. Paths with spaces, quotes, `&` and accents.
 4. Truncated or corrupted VDF files: no crash, the file is skipped.
 5. Grafite closed during a game: the play time is recovered.
+6. Answers from the network that are incomplete or not as expected: no crash, it says that it did not work.
+7. A download that is not the published one: it is thrown away, and nothing is left half done.
 
 ## Updating a store program
 Change version, address, size and hash in `storeTool()`, then compare its answers with `tests/fake_store.py`, which imitates them in the tests.

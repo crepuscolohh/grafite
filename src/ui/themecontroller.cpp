@@ -87,12 +87,16 @@ QVariantList ThemeController::themes() const {
 }
 
 void ThemeController::select(const QString &id) {
+    wear(id);
+    emit selected(m_currentId);
+}
+
+void ThemeController::wear(const QString &id) {
     m_editing = false;
     m_active = m_store.byId(id);
     m_currentId = m_active.id;
     applyFont();
     refresh();
-    emit selected(m_currentId);
 }
 
 void ThemeController::edit() {

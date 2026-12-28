@@ -15,7 +15,8 @@ QString searchKey(const QString &text) {
 QJsonObject launchSettings(const Game &g) {
     return {{QStringLiteral("arguments"), g.arguments}, {QStringLiteral("launchOptions"), g.launchOptions}, {QStringLiteral("environment"), g.environment},
             {QStringLiteral("runner"), g.runner}, {QStringLiteral("gamemode"), g.gamemode}, {QStringLiteral("mangohud"), g.mangohud},
-            {QStringLiteral("gamescope"), g.gamescope}, {QStringLiteral("gamescopeArgs"), g.gamescopeArgs}};
+            {QStringLiteral("gamescope"), g.gamescope}, {QStringLiteral("gamescopeArgs"), g.gamescopeArgs},
+            {QStringLiteral("gpu"), g.gpu}, {QStringLiteral("fpsLimit"), g.fpsLimit}, {QStringLiteral("beforeRun"), g.beforeRun}, {QStringLiteral("afterRun"), g.afterRun}};
 }
 
 Game withProfile(Game g, const Profile &p) {
@@ -28,6 +29,10 @@ Game withProfile(Game g, const Profile &p) {
     g.mangohud = d.value(QLatin1String("mangohud")).toBool(g.mangohud);
     g.gamescope = d.value(QLatin1String("gamescope")).toBool(g.gamescope);
     g.gamescopeArgs = d.value(QLatin1String("gamescopeArgs")).toString(g.gamescopeArgs);
+    g.gpu = d.value(QLatin1String("gpu")).toString(g.gpu);
+    g.fpsLimit = d.value(QLatin1String("fpsLimit")).toInt(g.fpsLimit);
+    g.beforeRun = d.value(QLatin1String("beforeRun")).toString(g.beforeRun);
+    g.afterRun = d.value(QLatin1String("afterRun")).toString(g.afterRun);
     return g;
 }
 

@@ -136,6 +136,21 @@ LaunchSpec buildLaunch(const Game &game, const LaunchContext &context) {
     }
     command << splitWords(game.arguments);
 
+    if (game.fpsLimit > 0) {
+        const QString limit = QString::number(game.fpsLimit);
+        if (game.kind == Kind::Windows) // i traduttori di DirectX sanno rallentare da sé
+            spec.environment << std::pair{QStringLiteral("DXVK_FRAME_RATE"), limit} << std::pair{QStringLiteral("VKD3D_FRAME_RATE"), limit};
+        if (game.mangohud)
+            spec.environment << std::pair{QStringLiteral("MANGOHUD_CONFIG"), QStringLiteral("read_cfg,fps_limit=") + limit};
+    }
+    for (const auto &gpu : context.gpus)
+        if (gpu.id == game.gpu && gpu.nvidia)
+            spec.environment << std::pair{QStringLiteral("__NV_PRIME_RENDER_OFFLOAD"), QStringLiteral("1")}
+                             << std::pair{QStringLiteral("__GLX_VENDOR_LIBRARY_NAME"), QStringLiteral("nvidia")}
+                             << std::pair{QStringLiteral("__VK_LAYER_NV_optimus"), QStringLiteral("NVIDIA_only")};
+        else if (gpu.id == game.gpu)
+            spec.environment << std::pair{QStringLiteral("DRI_PRIME"), gpu.id};
+
     for (const auto &line : game.environment.split(u'\n', Qt::SkipEmptyParts)) {
         std::pair<QString, QString> variable;
         if (splitAssignment(line.trimmed(), variable))
@@ -159,13 +174,25 @@ LaunchSpec buildLaunch(const Game &game, const LaunchContext &context) {
     QStringList full;
     if (game.gamemode && !context.tools.gamemode.isEmpty())
         full << context.tools.gamemode;
-    if (game.gamescope && !context.tools.gamescope.isEmpty())
-        full << context.tools.gamescope << splitWords(game.gamescopeArgs) << QStringLiteral("--");
+    if (game.gamescope && !context.tools.gamescope.isEmpty()) {
+        const QStringList chosen = splitWords(game.gamescopeArgs);
+        full << context.tools.gamescope << chosen;
+        if (game.fpsLimit > 0 && !chosen.contains(QStringLiteral("-r")))
+            full << QStringLiteral("-r") << QString::number(game.fpsLimit);
+        full << QStringLiteral("--");
+    }
     if (game.mangohud && !context.tools.mangohud.isEmpty())
         full << context.tools.mangohud;
     full << wrappers << command;
     if (game.terminal)
         full = QStringList{QStringLiteral("x-terminal-emulator"), QStringLiteral("-e")} + full;
+
+    if (!game.beforeRun.trimmed().isEmpty() || !game.afterRun.trimmed().isEmpty())
+        // Li esegue la shell che avvia il gioco, non Grafite: così il secondo parte anche se intanto Grafite è stato chiuso,
+        // o se il gioco viene fermato (il segnale arriva a tutti, e la shell aspetta comunque la fine).
+        full = QStringList{QStringLiteral("/bin/sh"), QStringLiteral("-c"),
+                           QStringLiteral("trap : TERM; [ -z \"$1\" ] || /bin/sh -c \"$1\"; after=$2; shift 2; \"$@\"; code=$?; [ -z \"$after\" ] || /bin/sh -c \"$after\"; exit $code"),
+                           QStringLiteral("grafite"), game.beforeRun.trimmed(), game.afterRun.trimmed()} + full;
 
     spec.program = full.takeFirst();
     spec.arguments = full;

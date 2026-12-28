@@ -6,7 +6,6 @@
 #include <QIcon>
 #include <QLocalServer>
 #include <QLocalSocket>
-#include <QQuickWindow>
 #include <QStandardPaths>
 #include <unistd.h>
 
@@ -63,12 +62,7 @@ int main(int argc, char **argv) {
                 const QString request = QString::fromUtf8(client->readAll());
                 if (request != u"show")
                     return grafite.controller().play(request);
-                if (auto *w = grafite.window()) {
-                    if (w->visibility() == QWindow::Minimized)
-                        w->showNormal();
-                    w->raise();
-                    w->requestActivate();
-                }
+                grafite.show();
             });
         }
     });

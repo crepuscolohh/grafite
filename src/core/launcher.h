@@ -13,6 +13,7 @@ struct LaunchContext {
     QList<SteamInstall> steam;
     QList<Runner> runners;
     QList<Emulator> emulators;
+    QList<Gpu> gpus;
     Tools tools;
     QString prefixRoot;      // dove ogni gioco Windows ha il suo prefix
     QString defaultRunnerId; // vuoto = defaultRunner()

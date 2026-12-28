@@ -17,6 +17,9 @@ enum class Availability {
     NotInstalled = 2
 };
 
+// A che punto è la persona con un gioco: lo decide lei.
+enum class Status { None = 0, Backlog = 1, Playing = 2, Finished = 3, Dropped = 4 };
+
 struct Game {
     QString id;       // stabile, per esempio "steam:730" o "manual:<uuid>"
     Source source = Source::Manual;
@@ -43,6 +46,10 @@ struct Game {
     bool gamescope = false;
     QString gamescopeArgs;
     bool terminal = false;
+    QString gpu;        // Gpu::id; vuoto = decide il sistema
+    int fpsLimit = 0;   // 0 = nessun limite
+    QString beforeRun;  // comandi della shell attorno alla partita
+    QString afterRun;
 
     QString cover;
     QString hero;
@@ -52,6 +59,10 @@ struct Game {
     bool favorite = false;
     bool hidden = false;
     QString notes;
+    Status status = Status::None;
+    qint64 statusAt = 0; // da quando
+    int rating = 0;      // da 1 a 5; 0 = nessun voto
+    QJsonObject info;    // dal catalogo di Steam: vedi core/catalogue.h
     qint64 addedAt = 0;    // secondi unix
     qint64 lastPlayed = 0; // secondi unix
     qint64 playSeconds = 0;

@@ -18,7 +18,7 @@ QString findProgram(const QString &name) {
                                                  QStringLiteral("/usr/local/games"), QStringLiteral("/usr/bin")});
 }
 
-QList<Runner> findRunners(const QString &home, const QStringList &steamRoots, const QStringList &libraryPaths) {
+QList<Runner> findRunners(const QString &home, const QStringList &steamRoots, const QStringList &libraryPaths, const QString &ownRunners) {
     QStringList parents;
     for (const auto &root : steamRoots)
         parents << root + QStringLiteral("/compatibilitytools.d");
@@ -28,6 +28,9 @@ QList<Runner> findRunners(const QString &home, const QStringList &steamRoots, co
             << QStringLiteral("/usr/local/share/steam/compatibilitytools.d");
     for (const auto &lib : libraryPaths)
         parents << lib + QStringLiteral("/steamapps/common");
+
+    if (!ownRunners.isEmpty())
+        parents << ownRunners; // quelli scaricati da Grafite
 
     QList<Runner> out;
     QSet<QString> seen;
@@ -107,6 +110,55 @@ QStringList romExtensions() {
         out << e.extensions;
     out.removeAll(QStringLiteral("conf"));
     out.removeDuplicates();
+    return out;
+}
+
+QList<Gpu> findGpus(const QString &drm, const QString &names) {
+    auto read = [](const QString &path) {
+        QFile f(path);
+        return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).trimmed() : QString();
+    };
+    struct Card {
+        Gpu gpu;
+        QString vendor, device;
+    };
+    QList<Card> cards;
+    for (const auto &entry : QDir(drm).entryInfoList({QStringLiteral("card*")}, QDir::AllEntries | QDir::System, QDir::Name)) {
+        if (entry.fileName().contains(u'-')) // un'uscita video, non una scheda
+            continue;
+        const QString device = QFileInfo(entry.filePath() + QStringLiteral("/device")).canonicalFilePath();
+        const QString vendor = read(device + QStringLiteral("/vendor"));
+        if (!vendor.startsWith(u"0x"))
+            continue;
+        const QString driver = QFileInfo(QFileInfo(device + QStringLiteral("/driver")).canonicalFilePath()).fileName();
+        QString id = QFileInfo(device).fileName();
+        id.replace(u':', u'_').replace(u'.', u'_');
+        const QString brand = vendor == u"0x10de" ? QStringLiteral("NVIDIA") : vendor == u"0x1002" ? QStringLiteral("AMD") : vendor == u"0x8086" ? QStringLiteral("Intel") : vendor;
+        cards << Card{{QStringLiteral("pci-") + id, brand, driver == u"nvidia"}, vendor.mid(2).toLower(), read(device + QStringLiteral("/device")).mid(2).toLower()};
+    }
+    // pci.ids: "vendor  nome" a inizio riga, poi "<tab>dispositivo  nome".
+    QFile f(names);
+    if (!cards.isEmpty() && f.open(QIODevice::ReadOnly)) {
+        QString vendor;
+        while (!f.atEnd()) {
+            const QString line = QString::fromUtf8(f.readLine());
+            if (line.startsWith(u'#') || line.startsWith(u"\t\t") || line.size() < 6)
+                continue;
+            if (!line.startsWith(u'\t'))
+                vendor = line.left(4);
+            else
+                for (auto &c : cards)
+                    if (c.vendor == vendor && line.mid(1, 4) == c.device) {
+                        QString name = line.mid(5).trimmed();
+                        if (const auto open = name.indexOf(u'['), close = name.lastIndexOf(u']'); open >= 0 && close > open)
+                            name = name.mid(open + 1, close - open - 1); // fra parentesi c'è il nome commerciale
+                        c.gpu.name += u' ' + name;
+                    }
+        }
+    }
+    QList<Gpu> out;
+    for (const auto &c : cards)
+        out << c.gpu;
     return out;
 }
 

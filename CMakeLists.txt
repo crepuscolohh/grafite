@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(grafite VERSION 0.4.1 LANGUAGES CXX)
+project(grafite VERSION 0.5.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,7 +21,7 @@ add_compile_definitions(GRAFITE_VERSION="${PROJECT_VERSION}" QT_NO_CAST_FROM_BYT
 add_library(grafite_core STATIC
   src/core/vdf.cpp src/core/database.cpp src/core/steam.cpp src/core/desktopentries.cpp
   src/core/runners.cpp src/core/launcher.cpp src/core/processes.cpp src/core/importer.cpp
-  src/core/peicon.cpp src/core/themes.cpp src/core/translator.cpp src/core/artwork.cpp
+  src/core/peicon.cpp src/core/themes.cpp src/core/translator.cpp src/core/achievements.cpp src/core/artwork.cpp src/core/catalogue.cpp src/core/fetcher.cpp src/core/otherlaunchers.cpp src/core/protons.cpp src/core/storage.cpp
   src/core/shellwords.cpp src/core/stores.cpp src/core/storeclient.cpp src/core/downloads.cpp
   src/core/game.cpp src/core/suggest.cpp src/core/diagnosis.cpp src/core/notifier.cpp src/core/arrivals.cpp
   src/core/transfer.cpp src/core/pro.h)
@@ -34,7 +34,8 @@ file(GLOB ASSET_FILES CONFIGURE_DEPENDS RELATIVE ${CMAKE_SOURCE_DIR}
 
 add_library(grafite_ui STATIC
   src/ui/gamemodel.cpp src/ui/controller.cpp src/ui/imageproviders.cpp src/ui/themecontroller.cpp
-  src/ui/application.cpp src/ui/storecontroller.cpp src/ui/extras.cpp)
+  src/ui/application.cpp src/ui/storecontroller.cpp src/ui/extras.cpp
+  src/ui/discover.cpp src/ui/toolbox.cpp src/ui/tray.cpp)
 target_link_libraries(grafite_ui PUBLIC grafite_core grafite_pro Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::Svg)
 
 # Grafite Pro is a separate project. Without its folder an empty stand-in takes its place, and everything else works.
@@ -89,10 +90,10 @@ if(GRAFITE_TESTS)
   set(UI_FILES ${QML_FILES} ${ASSET_FILES})
   list(TRANSFORM UI_FILES PREPEND ${CMAKE_SOURCE_DIR}/)
 
-  foreach(group core store extra)
+  foreach(group core store extra more)
     grafite_tests(${group} ${CMAKE_SOURCE_DIR}/tests/${group}_tests.cpp)
   endforeach()
-  foreach(name shots stores extras)
+  foreach(name shots stores extras discover)
     grafite_ui_program(${name} tests/ui_${name}.cpp)
     add_test(NAME ui.${name} COMMAND ui_${name} ${CMAKE_BINARY_DIR}/shots)
   endforeach()

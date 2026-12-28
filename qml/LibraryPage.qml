@@ -7,9 +7,13 @@ Item {
     signal open(string id)
     signal menuFor(string id)
     signal addGame()
+    property bool choosing: false // si scelgono più giochi, invece di aprirli
+    property var picked: ({})
+    readonly property var pickedIds: Object.keys(picked).filter(id => picked[id])
+    readonly property bool filtered: Object.keys(App.games.facets).length > 0
     readonly property bool grid: App.settings.view !== "list"
     readonly property int coverWidth: Math.round(slider.pressed ? slider.value : App.settings.coverWidth)
-    readonly property bool showBand: App.games.section === "all" && !App.games.search && !!App.highlight.id && root.height > 520
+    readonly property bool showBand: App.games.section === "all" && !App.games.search && !filtered && !choosing && !!App.highlight.id && root.height > 520
     readonly property var store: App.games.section.startsWith("source:") ? Stores.list.find(s => "source:" + s.source === App.games.section) || null : null
     readonly property string storeNote: !store ? "" : store.syncing ? qsTr("Reading your games…") : store.problem
     readonly property string title: {
@@ -23,11 +27,20 @@ Item {
         return qsTr("All games")
     }
 
+    function flip(id) { const next = Object.assign({}, picked); next[id] = !next[id]; picked = next; choosing = true }
+    function pickAll() { const next = {}; for (let i = 0; i < App.games.count; ++i) next[App.games.idAt(i)] = true; picked = next }
+    function stopChoosing() { choosing = false; picked = {} }
+    function tapped(id, modifiers) { choosing || modifiers & Qt.ControlModifier ? flip(id) : root.open(id) }
+    onVisibleChanged: if (!visible) stopChoosing()
+    Shortcut { sequence: "Esc"; enabled: root.visible && root.choosing; onActivated: root.stopChoosing() }
     function focusView() { (grid ? gridView : listView).forceActiveFocus() }
     function keys(event, view) {
         const id = App.games.idAt(view.currentIndex)
         if (!id) return
-        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+        if (event.key === Qt.Key_Space || (choosing && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter))) {
+            root.flip(id)
+            event.accepted = true
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             event.modifiers & Qt.ControlModifier ? App.play(id) : root.open(id)
             event.accepted = true
         } else if (event.key === Qt.Key_Menu) {
@@ -71,6 +84,13 @@ Item {
         }
     }
 
+    component Tick: Rectangle {
+        property bool on: false
+        width: 28; height: 28; radius: 14
+        color: on ? Theme.accent : Qt.rgba(0, 0, 0, 0.55); border.width: on ? 0 : 1.5; border.color: "white"
+        Icon { visible: parent.on; anchors.centerIn: parent; name: "check"; size: 17; color: Theme.accentText }
+    }
+
     component Header: Column {
         width: root.width
         Band { width: parent.width }
@@ -79,9 +99,9 @@ Item {
             Row {
                 anchors { left: parent.left; leftMargin: 28; bottom: parent.bottom; bottomMargin: 14 }
                 spacing: 10
-                Txt { id: heading; text: root.title; size: 22; font.weight: Font.DemiBold; width: Math.min(implicitWidth, root.width - 480) }
+                Txt { id: heading; text: root.title; size: 22; font.weight: Font.DemiBold; width: Math.min(implicitWidth, root.width - controls.width - 100) }
                 Txt { text: App.games.count; soft: true; size: 15; anchors.baseline: heading.baseline }
-                Txt { visible: text && !root.showBand; text: root.storeNote; size: 13; width: Math.min(implicitWidth, root.width - heading.width - 480); color: root.store && root.store.problem && !root.store.syncing ? Theme.danger : Theme.muted; anchors.baseline: heading.baseline }
+                Txt { visible: text && !root.showBand; text: root.storeNote; size: 13; width: Math.min(implicitWidth, Math.max(0, root.width - heading.width - controls.width - 110)); color: root.store && root.store.problem && !root.store.syncing ? Theme.danger : Theme.muted; anchors.baseline: heading.baseline }
             }
         }
     }
@@ -104,7 +124,7 @@ Item {
         cellHeight: Math.round((cellWidth - 20) * 1.5) + Math.round(54 * Theme.fontScale)
         model: root.grid ? App.games : null
         header: Header { onHeightChanged: if (gridView.contentY < 0 || gridView.currentIndex <= 0) Qt.callLater(gridView.positionViewAtBeginning) }
-        footer: Item { height: 28 }
+        footer: Item { height: root.choosing ? 100 : 28 }
         clip: true
         cacheBuffer: 600
         boundsBehavior: Flickable.StopAtBounds
@@ -125,6 +145,7 @@ Item {
             required property real playSeconds
             required property bool updatable
             readonly property var task: Stores.tasks[gameId]
+            readonly property bool chosen: !!root.picked[gameId]
             readonly property bool focused: GridView.isCurrentItem && gridView.activeFocus
             readonly property bool ready: availability === 0
             width: gridView.cellWidth; height: gridView.cellHeight
@@ -141,11 +162,12 @@ Item {
                 }
                 Rectangle {
                     anchors.fill: parent; radius: Theme.radius; color: "black"
-                    opacity: hover.hovered ? 0.35 : 0
+                    opacity: hover.hovered || cell.chosen ? 0.35 : 0
                     Behavior on opacity { NumberAnimation { duration: 90 } }
                 }
+                Tick { visible: root.choosing; on: cell.chosen; anchors { right: parent.right; top: parent.top; margins: 8 } }
                 Btn {
-                    visible: (hover.hovered && cell.availability !== 1 && !cell.task) || cell.running
+                    visible: !root.choosing && ((hover.hovered && cell.availability !== 1 && !cell.task) || cell.running)
                     primary: true; focusPolicy: Qt.NoFocus
                     iconName: cell.running ? "stop" : cell.ready ? "play" : "download"
                     tip: cell.running ? qsTr("Stop") : cell.ready ? qsTr("Play") : qsTr("Install")
@@ -174,7 +196,7 @@ Item {
                 }
             }
             HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: { gridView.currentIndex = cell.index; root.open(cell.gameId) } }
+            TapHandler { id: tap; acceptedModifiers: Qt.KeyboardModifierMask; onTapped: { gridView.currentIndex = cell.index; root.tapped(cell.gameId, tap.point.modifiers) } }
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: { gridView.currentIndex = cell.index; root.menuFor(cell.gameId) } }
         }
     }
@@ -185,7 +207,7 @@ Item {
         anchors.fill: parent
         model: root.grid ? null : App.games
         header: Header { onHeightChanged: if (listView.contentY < 0 || listView.currentIndex <= 0) Qt.callLater(listView.positionViewAtBeginning) }
-        footer: Item { height: 28 }
+        footer: Item { height: root.choosing ? 100 : 28 }
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         activeFocusOnTab: true
@@ -222,6 +244,7 @@ Item {
                 id: thumb
                 x: 28; width: 30; height: 45; corner: Math.min(3, Theme.radius); anchors.verticalCenter: parent.verticalCenter
                 file: line.cover; icon: line.gameIcon; title: line.title; ready: line.ready
+                Tick { visible: root.choosing; on: !!root.picked[line.gameId]; anchors.centerIn: parent }
             }
             Txt {
                 anchors { left: thumb.right; leftMargin: 14; right: facts.left; rightMargin: 14; verticalCenter: parent.verticalCenter }
@@ -245,7 +268,7 @@ Item {
                 }
             }
             HoverHandler { id: rowHover }
-            TapHandler { onTapped: { listView.currentIndex = line.index; root.open(line.gameId) } }
+            TapHandler { id: lineTap; acceptedModifiers: Qt.KeyboardModifierMask; onTapped: { listView.currentIndex = line.index; root.tapped(line.gameId, lineTap.point.modifiers) } }
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: { listView.currentIndex = line.index; root.menuFor(line.gameId) } }
         }
     }
@@ -256,7 +279,7 @@ Item {
         spacing: 8
         Slider {
             id: slider
-            visible: root.grid
+            visible: root.grid && root.width > 800
             from: 120; to: 260; value: App.settings.coverWidth
             width: 110; height: 36
             Accessible.name: qsTr("Cover size")
@@ -268,10 +291,25 @@ Item {
             implicitWidth: 170
             enabled: App.games.section !== "recent"
             value: App.games.section === "recent" ? "played" : App.games.order
-            options: [{ id: "title", name: qsTr("By name") }, { id: "played", name: qsTr("Last played") }, { id: "time", name: qsTr("Most played") }, { id: "added", name: qsTr("Newest first") }, { id: "size", name: qsTr("Largest first") }]
+            options: [{ id: "title", name: qsTr("By name") }, { id: "played", name: qsTr("Last played") }, { id: "time", name: qsTr("Most played") }, { id: "added", name: qsTr("Newest first") }, { id: "size", name: qsTr("Largest first") }, { id: "rating", name: qsTr("Best rated") }]
             onPicked: id => { App.games.order = id; App.setSetting("order", id) }
         }
+        Btn {
+            id: filterButton
+            iconName: "filter"; text: filters.active ? filters.active : ""; tip: qsTr("Filter")
+            onClicked: filters.visible ? filters.close() : filters.start()
+            FilterPopup { id: filters; x: parent.width - width; y: parent.height + 6 }
+        }
+        Btn { iconName: "select"; tip: qsTr("Select several games"); onClicked: root.choosing ? root.stopChoosing() : root.choosing = true }
         Btn { iconName: root.grid ? "list" : "grid"; tip: root.grid ? qsTr("Show as a list") : qsTr("Show as covers"); onClicked: App.setSetting("view", root.grid ? "list" : "grid") }
+    }
+
+    SelectionBar {
+        visible: root.choosing
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 20 }
+        ids: root.pickedIds
+        onAll: root.pickAll()
+        onDone: root.stopChoosing()
     }
 
     Column {
@@ -281,10 +319,11 @@ Item {
         width: 380
         Txt {
             width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; size: 20; font.weight: Font.DemiBold
-            text: App.games.search ? qsTr("No game matches “%1”").arg(App.games.search) : qsTr("Nothing here yet")
+            text: App.games.search ? qsTr("No game matches “%1”").arg(App.games.search) : root.filtered ? qsTr("No game matches these filters") : qsTr("Nothing here yet")
         }
         Txt {
             width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; soft: true
+            visible: !root.filtered || !!App.games.search
             text: App.games.search ? qsTr("Check the spelling, or search from “All games”.")
                 : App.games.section === "favorites" ? qsTr("Right-click a game and choose “Add to favorites”.")
                 : App.games.section.startsWith("collection:") ? qsTr("Right-click a game to put it in this collection.")
@@ -292,6 +331,7 @@ Item {
                 : root.store ? (root.storeNote || qsTr("The games you own there will appear here."))
                 : qsTr("Drop a game here, or add it by choosing its file.")
         }
-        Btn { visible: !App.games.search && (App.games.section === "all" || App.games.section === "source:2"); text: qsTr("Add a game"); primary: true; iconName: "plus"; anchors.horizontalCenter: parent.horizontalCenter; onClicked: root.addGame() }
+        Btn { visible: root.filtered; text: qsTr("Clear the filters"); primary: true; anchors.horizontalCenter: parent.horizontalCenter; onClicked: App.games.facets = ({}) }
+        Btn { visible: !App.games.search && !root.filtered && (App.games.section === "all" || App.games.section === "source:2"); text: qsTr("Add a game"); primary: true; iconName: "plus"; anchors.horizontalCenter: parent.horizontalCenter; onClicked: root.addGame() }
     }
 }

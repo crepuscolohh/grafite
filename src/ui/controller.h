@@ -26,6 +26,7 @@ class Controller : public QObject {
     Q_PROPERTY(QVariantList active READ active NOTIFY activeChanged)
     Q_PROPERTY(QVariantList runners READ runners NOTIFY systemChanged)
     Q_PROPERTY(QVariantList emulators READ emulators NOTIFY systemChanged)
+    Q_PROPERTY(QVariantList gpus READ gpus NOTIFY systemChanged)
     Q_PROPERTY(QVariantMap tools READ tools NOTIFY systemChanged)
     Q_PROPERTY(QStringList steamLabels READ steamLabels NOTIFY systemChanged)
     Q_PROPERTY(bool scanning READ scanning NOTIFY scanningChanged)
@@ -65,6 +66,7 @@ public:
     QVariantList active() const;
     QVariantList runners() const;
     QVariantList emulators() const;
+    QVariantList gpus() const;
     QVariantMap tools() const;
     QStringList steamLabels() const;
     bool scanning() const { return m_scanning; }
@@ -75,6 +77,7 @@ public:
     bool artBusy() const { return m_artBusy; }
     QString version() const { return QStringLiteral(GRAFITE_VERSION); }
     QString dataDir() const { return m_dataDir; }
+    QString runnersDir() const { return m_dataDir + QStringLiteral("/runners"); } // le versioni di Proton scaricate da Grafite
 
     // Scansioni
     Q_INVOKABLE void rescan();
@@ -95,6 +98,10 @@ public:
     // Modifiche
     Q_INVOKABLE void update(const QString &id, const QString &field, const QVariant &value);
     Q_INVOKABLE void remove(const QString &id, bool withPrefix);
+    // Su tanti giochi insieme
+    Q_INVOKABLE void updateMany(const QStringList &ids, const QString &field, const QVariant &value);
+    Q_INVOKABLE void removeMany(const QStringList &ids);
+    Q_INVOKABLE void collectMany(const QStringList &ids, qint64 collection, bool member);
     Q_INVOKABLE bool createCollection(const QString &name, const QString &withGame = {});
     Q_INVOKABLE bool renameCollection(qint64 id, const QString &name);
     Q_INVOKABLE void deleteCollection(qint64 id);
@@ -160,6 +167,7 @@ private:
         QStringList libraryPaths;
         QList<Runner> runners;
         QList<Emulator> emulators;
+        QList<Gpu> gpus;
         Tools tools;
         QList<Game> steamGames, menuGames;
         QHash<QString, bool> manualPresent;
@@ -170,12 +178,14 @@ private:
         QStringList before;
     };
 
-    static Scan scan(const QString &home, const QStringList &menuDirs, const QString &language, const QHash<QString, QString> &manual, const QString &storesDir);
+    static Scan scan(const QString &home, const QStringList &menuDirs, const QString &language, const QHash<QString, QString> &manual, const QString &storesDir, const QString &runnersDir);
     void startScan(std::function<void(const Scan &)> done);
     void applySystem(const Scan &scan);
     void merge(const Scan &scan, bool steam, bool menu);
     void storeIcons(QList<Game> &games);
     void reload();
+    static bool change(Game &game, const QString &field, const QVariant &value); // falso = niente da salvare
+    void forget(const Game &game);
     void changedGame(const QString &id);
     void watch(const Scan &scan);
     void onFinished(const QString &id, qint64 seconds, bool transient);

@@ -4,6 +4,7 @@ import Grafite 1.0
 
 Sheet {
     id: root
+    signal importRequested()
     property var found: []
     readonly property bool reviewing: found.length > 0
     readonly property int chosen: found.filter(f => f.selected).length
@@ -22,6 +23,7 @@ Sheet {
         Way { text: qsTr("Choose a file"); iconName: "plus"; hint: qsTr("Linux program, AppImage, Windows .exe or ROM"); onClicked: root.review(App.chooseFiles()) }
         Way { text: qsTr("Run a Windows installer"); iconName: "download"; hint: qsTr("For games that come as setup.exe or .msi"); onClicked: { root.close(); App.chooseInstaller() } }
         Way { text: qsTr("Look inside a folder"); iconName: "folder"; hint: qsTr("Finds the games in every subfolder"); onClicked: root.review(App.chooseFolder()) }
+        Way { text: qsTr("From another launcher"); iconName: "library"; hint: qsTr("Lutris, Heroic, Bottles, or games added to Steam by hand"); onClicked: { root.close(); root.importRequested() } }
         Txt { text: qsTr("You can also drop files and folders anywhere in the window."); soft: true; size: 13; width: parent.width; wrapMode: Text.Wrap; topPadding: 4 }
     }
 

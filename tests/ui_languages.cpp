@@ -218,7 +218,7 @@ int main(int argc, char **argv) {
         Application grafite(tmp.path() + "/data", tmp.path());
         auto &c = grafite.controller();
         proBefore(grafite);
-        QStringList pages{"library", "pro", "downloads", "settings"};
+        QStringList pages{"library", "free", "storage", "pro", "downloads", "settings"};
         c.stores().client().setTool(Source::Epic, bin + "/legendary");
         check(grafite.load(), "la libreria si apre");
         current = grafite.window();

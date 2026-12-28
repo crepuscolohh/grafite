@@ -21,6 +21,9 @@ class Artwork : public QObject {
 public:
     explicit Artwork(QString artDir, QObject *parent = nullptr);
 
+    // Per le prove: https://host/percorso diventa <server>/host/percorso.
+    void setServer(const QString &server) { m_server = server; }
+
     using Matches = std::function<void(const QList<ArtMatch> &, const QString &error)>;
     void search(const QString &title, Matches done);
     void forApps(const QStringList &appIds, Matches done);
@@ -41,7 +44,7 @@ private:
     void next();
 
     QNetworkAccessManager m_net;
-    QString m_artDir;
+    QString m_artDir, m_server;
     // Poche richieste insieme: con centinaia di copertine le ultime scadrebbero in attesa.
     QQueue<std::pair<QUrl, std::function<void(const QByteArray &, const QString &)>>> m_waiting;
     int m_running = 0;
